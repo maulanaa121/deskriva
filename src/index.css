@@ -1,2 +1,21 @@
-@import 'tailwindcss'
+@theme {
+  --font-hollywood: "Holtwood One SC", serif;
+  --font-poppins: 'poppins',serif;
+}
 
+/* Animasi ilustrasi siswa */
+@keyframes floating-siswa {
+  0%, 100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-15px);
+  }
+}
+
+.animate-floating-siswa {
+  animation: floating-siswa 3s ease-in-out infinite;
+}
+    
+@import 'tailwindcss'

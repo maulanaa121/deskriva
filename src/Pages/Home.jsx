@@ -1,6 +1,6 @@
 import backgroundFigure from '../assets/home/background-figure.png'
 import backgroundBukit from '../assets/home/background-bukit.png'
-import backgroundSiswa from '../assets/home/background-siswa.png'
+import backgroundSiswa from '../assets/home/bg-siswa.png'
 import backgroundMatahari from '../assets/home/matahari.png'
 
 function Home() {
@@ -26,13 +26,13 @@ function Home() {
 
         <div className="relative z-30 w-full md:w-[48%]">
 
-          <h1 className="max-w-xl font-serif text-4xl font-black uppercase leading-tight tracking-wide text-[#239B7B] drop-shadow-[2px_3px_0px_white] sm:text-5xl lg:text-6xl">
+          <h1 className="max-w-xl text-4xl font-hollywood font-black uppercase leading-tight tracking-wide text-[#239B7B] drop-shadow-[2px_3px_0px_white] sm:text-5xl lg:text-6xl">
             Jelajahi Dunia
             <br />
             Melalui Kata
           </h1>
 
-          <div className="mt-7 max-w-lg text-[#465D57]">
+          <div className="mt-7 max-w-lg text-[#465D57] font-poppins">
             <h2 className="mb-1 text-base font-semibold md:text-lg">
               Hai Sobat Literasi!
             </h2>
@@ -72,7 +72,7 @@ function Home() {
           <img
             src={backgroundSiswa}
             alt="Ilustrasi siswa sedang belajar dan menulis"
-            className="h-auto w-full object-contain object-bottom"
+            className="h-auto w-full object-contain object-bottom animate-floating-siswa"
           />
         </div>
 
