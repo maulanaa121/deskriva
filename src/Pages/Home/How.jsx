@@ -1,10 +1,9 @@
 
-import React from 'react'
 import {
   BookOpen,
   Languages,
   Lightbulb,
-  GraduationCap,
+  NotebookPen,
   ArrowRight,
   QrCode,
 } from 'lucide-react'
@@ -16,8 +15,8 @@ const steps = [
     description:
       'Pahami teori dasar, struktur, dan aturan penulisan teks deskripsi.',
     icon: BookOpen,
-    color: '#3298D0',
-    bg: '#B9E1F8',
+    badge: '#3298D0',
+    background: '#A9DDF5',
   },
   {
     number: '02',
@@ -25,113 +24,125 @@ const steps = [
     description:
       'Amati penerapan teks deskripsi lewat tayangan visual dan bacaan.',
     icon: Languages,
-    color: '#78C82B',
-    bg: '#D0F0C3',
+    badge: '#78C82B',
+    background: '#CFF0C9',
   },
   {
-    number: '03',
-    title: 'Latihan Soal Barcode',
-    description:
-      'Uji pemahamanmu melalui latihan soal dengan memindai barcode.',
-    icon: Lightbulb,
-    color: '#A85AD8',
-    bg: '#E2C8FA',
-  },
+  number: '03',
+  title: 'Latihan Soal QR Code',
+  description:
+    'Pindai QR Code untuk mengakses latihan soal dan menguji pemahamanmu.',
+  icon: Lightbulb,
+  badge: '#B45DE0',
+  background: '#DCC3F7',
+},
   {
     number: '04',
     title: 'Kerjakan Quiz',
     description:
       'Uji sejauh mana pemahamanmu setelah mempelajari seluruh materi.',
-    icon: GraduationCap,
-    color: '#EF5C5C',
-    bg: '#FFD0D0',
+    icon: NotebookPen,
+    badge: '#EF5B5B',
+    background: '#F9C8CC',
   },
 ]
 
-const How = () => {
+function How() {
   return (
     <section className="relative overflow-hidden bg-[#25A783] px-5 py-16 font-poppins sm:px-8 md:py-20">
 
-      {/* Background Decoration */}
-      <div className="pointer-events-none absolute -left-20 -top-20 h-64 w-64 rounded-full bg-white/5 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-32 -right-20 h-80 w-80 rounded-full bg-[#F5C451]/10 blur-3xl" />
-
       <div className="relative mx-auto max-w-[1400px]">
 
-        {/* Section Heading */}
-        <div className="mb-12 text-center md:mb-16">
-          <h2 className="text-2xl font-bold text-white sm:text-3xl md:text-4xl">
-            Bagaimana <span className="text-[#F5C451]">Cara Belajarnya?</span>
+        {/* Heading */}
+        <div className="mb-14 text-center md:mb-16">
+          <h2 className="text-2xl font-bold leading-tight sm:text-3xl md:text-4xl lg:text-[42px]">
+            <span className="text-white">Bagaimana </span>
+            <span className="text-[#465D57]">
+              Cara Belajarnya?
+            </span>
           </h2>
 
-          <p className="mx-auto mt-3 max-w-xl text-xs leading-relaxed text-white/90 sm:text-sm md:text-base">
+          <p className="mx-auto mt-3 max-w-xl text-xs leading-relaxed text-white sm:text-sm md:text-base">
             Ikuti langkah-langkah sederhana berikut untuk memahami
+            <br className="hidden sm:block" />
             dan menguasai materi teks deskripsi.
           </p>
         </div>
 
-        {/* Steps */}
-        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 xl:grid-cols-4 xl:gap-10">
+        {/* Cards Container */}
+        <div className="mx-auto grid max-w-[1200px] grid-cols-1 justify-items-center gap-y-12 sm:grid-cols-2 sm:gap-x-12 lg:grid-cols-4 lg:gap-x-10 lg:gap-y-0">
 
           {steps.map((step, index) => {
             const Icon = step.icon
 
             return (
-              <div key={step.number} className="relative">
+              <div
+                key={step.number}
+                className="group relative w-full max-w-[270px] lg:max-w-none"
+              >
 
-                {/* Card */}
-                <div className="group relative mx-auto w-full max-w-[290px] overflow-visible rounded-2xl shadow-lg transition-all duration-300 hover:-translate-y-2 hover:shadow-xl">
+                
+{/* Card */}
+<div className="relative flex h-[400px] flex-col overflow-hidden rounded-[18px] shadow-[0_5px_8px_rgba(0,0,0,0.18)] transition-all duration-300 group-hover:-translate-y-2 group-hover:shadow-xl">
 
-                  {/* Number Badge */}
-                  <div
-                    className="absolute -left-2 -top-3 z-20 rounded-full px-4 py-1 text-xs font-bold text-white shadow-md"
-                    style={{ backgroundColor: step.color }}
-                  >
-                    {step.number}
-                  </div>
+  {/* Top Icon Area */}
+  <div
+    className="flex h-[130px] shrink-0 items-center justify-center"
+    style={{ backgroundColor: step.background }}
+  >
+    <Icon
+      size={58}
+      strokeWidth={2.2}
+      className="text-[#56605C] transition-transform duration-300 group-hover:scale-110"
+    />
+  </div>
 
-                  {/* Icon Area */}
-                  <div
-                    className="flex h-[105px] items-center justify-center rounded-t-2xl transition-colors duration-300"
-                    style={{ backgroundColor: step.bg }}
-                  >
-                    <Icon
-                      size={52}
-                      strokeWidth={2}
-                      className="text-[#4B5B56] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6"
-                    />
-                  </div>
+  
+{/* Bottom Content */}
+<div className="relative -mt-5 flex flex-1 flex-col rounded-t-[24px] bg-[#F2F7F9] px-5 pb-6 pt-5">
 
-                  {/* Content Area */}
-                  <div className="min-h-[145px] rounded-b-2xl bg-[#F7FBFA] px-5 py-5">
-                    <h3 className="text-base font-bold text-[#455B53]">
-                      {step.title}
-                    </h3>
+  <h3 className="text-base font-bold leading-snug text-[#505957] sm:text-lg">
+    {step.title}
+  </h3>
 
-                    <p className="mt-2 text-sm leading-relaxed text-[#64736D]">
-                      {step.description}
-                    </p>
+  {/* Deskripsi hanya untuk card selain nomor 3 */}
+  {index !== 2 && (
+    <p className="mt-2 text-sm leading-relaxed text-[#58645F]">
+      {step.description}
+    </p>
+  )}
 
-                    {/* QR Code Illustration for Step 3 */}
-                    {index === 2 && (
-                      <div className="mt-3 flex justify-center">
-                        <div className="flex h-14 w-14 items-center justify-center rounded-md border-2 border-[#D9E8E1] bg-white">
-                          <QrCode
-                            size={42}
-                            strokeWidth={2.5}
-                            className="text-black"
-                          />
-                        </div>
-                      </div>
-                    )}
-                  </div>
+  {/* QR Code khusus card nomor 3 */}
+  {index === 2 && (
+    <div className="flex flex-1 items-center justify-center pt-3">
+      <div className="rounded-lg bg-white p-3 shadow-sm">
+        <QrCode
+          size={150}
+          strokeWidth={2.2}
+          className="text-black"
+        />
+      </div>
+    </div>
+  )}
+
+</div>
+
+</div>
+
+
+                {/* Number Badge */}
+                <div
+                  className="absolute -left-2 -top-2 z-20 flex h-[27px] min-w-[44px] items-center justify-center rounded-full px-3 text-xs font-bold text-white shadow-sm"
+                  style={{ backgroundColor: step.badge }}
+                >
+                  {step.number}
                 </div>
 
-                {/* Arrow Between Cards */}
+                {/* Arrow Connector */}
                 {index !== steps.length - 1 && (
-                  <div className="pointer-events-none absolute -right-9 top-1/2 z-10 hidden -translate-y-1/2 xl:block">
+                  <div className="absolute -right-[34px] top-[48%] z-30 hidden -translate-y-1/2 lg:block">
                     <ArrowRight
-                      size={36}
+                      size={34}
                       strokeWidth={3}
                       className="text-white"
                     />
