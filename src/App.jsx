@@ -3,7 +3,7 @@ import Home from './Pages/Home'
 import './App.css'
 import Navbar from './Pages/Partials/Navbar'
 import Footer from './Pages/Partials/Footer'
-import HeroHome from './Pages/Belajar/HeroHome'
+import HeroHome from './Pages/Belajar/BelajarSection'
 
 
 function App() {

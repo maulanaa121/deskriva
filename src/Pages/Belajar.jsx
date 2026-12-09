@@ -1,10 +1,10 @@
 import React from 'react'
-import HeroHome from './Belajar/HeroHome'
+import BelajarSection from './Belajar/BelajarSection'
 
 const Belajar = () => {
   return (
     <>
-        <HeroHome/>
+        <BelajarSection/>
     </>
   )
 }
