@@ -89,7 +89,7 @@ function MaterialCard({ item }) {
 
 function BelajarSection() {
   return (
-    <section className="relative isolate min-h-screen overflow-hidden bg-gradient-to-b from-[#36B994] via-[#A4DFD0] to-[#F0FAF6] px-5 pb-52 pt-12 font-poppins sm:px-8 sm:pb-60 sm:pt-16">
+    <section className="relative isolate min-h-screen overflow-hidden bg-gradient-to-b from-[#36B994] via-[#A4DFD0] to-[#F0FAF6] px-5 pb-52 pt-12 font-poppins sm:px-8 sm:pb-60 sm:pt-16 md:pt-35">
 
       {/* Background Awan Kiri */}
       <img
@@ -126,7 +126,7 @@ function BelajarSection() {
       <img
         src={iconBuku}
         alt="Buku terbuka"
-        className="pointer-events-none absolute left-[7%] top-[190px] z-10 w-28 rotate-[-5deg] sm:left-[10%] sm:top-[210px] sm:w-36 md:left-[13%] md:top-[220px] md:w-44 lg:left-[12%] lg:w-52"
+        className="pointer-events-none absolute left-[7%] top-[190px]  w-28 rotate-[-5deg] sm:left-[10%] sm:top-[210px] sm:w-36 md:left-[13%] md:top-[220px] md:w-44 lg:left-[12%] lg:w-52 "
       />
 
       {/* Roadmap Materi */}
