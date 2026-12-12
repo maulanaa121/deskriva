@@ -11,7 +11,6 @@ const Home = () => {
     <>
       <Hero/>
       <CaraPenggunaan/>
-      <Why/>
       <What/>
       <How/>
       <Yuk/>
