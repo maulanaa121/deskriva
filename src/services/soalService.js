@@ -1,0 +1,58 @@
+
+import { supabase } from '../lib/supabase'
+
+// Mengambil statistik soal untuk dashboard admin
+export async function getStatistikSoal() {
+  const { data, error } = await supabase
+    .from('soal')
+    .select('id, aktif, kategori')
+
+  if (error) {
+    throw error
+  }
+
+  const totalSoal = data.length
+  const soalAktif = data.filter((soal) => soal.aktif).length
+  const soalNonaktif = totalSoal - soalAktif
+
+  const totalKategori = new Set(
+    data
+      .map((soal) => soal.kategori)
+      .filter(Boolean)
+  ).size
+
+  return {
+    totalSoal,
+    soalAktif,
+    soalNonaktif,
+    totalKategori,
+  }
+}
+
+// Mengambil 5 soal terbaru
+export async function getSoalTerbaru() {
+  const { data, error } = await supabase
+    .from('soal')
+    .select('id, pertanyaan, kategori, tingkat, aktif, created_at')
+    .order('created_at', { ascending: false })
+    .limit(5)
+
+  if (error) {
+    throw error
+  }
+
+  return data
+}
+// Mengambil seluruh soal untuk halaman kelola soal
+export async function getSemuaSoal() {
+  const { data, error } = await supabase
+    .from('soal')
+    .select('id, pertanyaan, kategori, tingkat, aktif, created_at')
+    .order('created_at', { ascending: false })
+
+  if (error) {
+    throw error
+  }
+
+  return data
+}

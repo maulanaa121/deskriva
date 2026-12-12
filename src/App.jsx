@@ -1,6 +1,6 @@
 
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
-
+import AdminLayout from './components/admin/AdminLayout'
 import Home from './Pages/Home'
 import './App.css'
 
@@ -10,7 +10,7 @@ import Footer from './components/common/Footer'
 import HeroHome from './Pages/Belajar/BelajarSection'
 import HeroTugas from './Pages/Tugas/HeroTugas'
 import HeroQuiz from './Pages/Quiz/HeroQuiz'
-
+import KelolaSoal from './Pages/Admin/Soal/KelolaSoal'
 import Login from './Pages/Admin/Login'
 import Dashboard from './Pages/Admin/Dashboard'
 import AdminRoute from './components/admin/AdminRoute'
@@ -38,9 +38,12 @@ function App() {
         {/* Login Admin */}
         <Route path="/admin/login" element={<Login />} />
 
-        {/* Halaman yang hanya bisa diakses admin */}
+        {/* Halaman Admin */}
         <Route element={<AdminRoute />}>
-          <Route path="/admin/dashboard" element={<Dashboard />} />
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route path="dashboard" element={<Dashboard />} />
+            <Route path="soal" element={<KelolaSoal />} />
+          </Route>
         </Route>
       </Routes>
     </BrowserRouter>
