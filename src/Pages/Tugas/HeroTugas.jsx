@@ -8,7 +8,7 @@ import iconBuku from '../../assets/Tugas/icon-buku.png'
 
 function HeroTugas() {
   return (
-    <section className="relative isolate min-h-screen overflow-hidden bg-gradient-to-b from-[#E8F8F1] via-[#A4DFD0] to-[#36B994] px-5 pb-52 pt-12 font-poppins sm:px-8 sm:pb-60 md:min-h-[750px] md:pt-28 lg:min-h-screen lg:px-14">
+    <section className="relative isolate min-h-screen overflow-hidden bg-gradient-to-b from-[#E8F8F1] via-[#A4DFD0] to-[#36B994] px-5 pb-52 pt-25 font-poppins sm:px-8 sm:pb-60 md:min-h-[750px] md:pt-28 lg:min-h-screen lg:px-14">
 
       {/* Main Content */}
       <div className="relative z-20 mx-auto grid min-h-[550px] max-w-[1350px] items-center gap-12 md:grid-cols-2 md:gap-8 lg:gap-16">
