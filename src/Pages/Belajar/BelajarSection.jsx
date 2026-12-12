@@ -1,7 +1,6 @@
 
 import React from 'react'
 import { ChevronRight } from 'lucide-react'
-
 import backgroundBukit from '../../assets/Belajar/bg-bukit.png'
 import iconAwan from '../../assets/Belajar/icon-awan.png'
 import iconBuku from '../../assets/Belajar/icon-buku-terbuka.png'

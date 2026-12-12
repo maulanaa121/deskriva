@@ -6,7 +6,8 @@ import {
   BookOpen,
   ClipboardCheck,
   Menu,
-  X
+  X,
+  Film
 } from 'lucide-react'
 
 import Logo from '../../assets/Logo.png'
@@ -27,10 +28,15 @@ const Navbar = () => {
       icon: BookOpen
     },
     {
-      name: 'Latihan Soal',
-      path: '/latihan-soal',
+      name: 'Tugas',
+      path: '/tugas',
       icon: ClipboardCheck
-    }
+    },
+    {
+      name: 'Contoh video',
+      path: '/contoh-video',
+      icon: Film
+    },
   ]
 
   const linkClass = ({ isActive }) =>
