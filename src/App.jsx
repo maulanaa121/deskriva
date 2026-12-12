@@ -13,6 +13,7 @@ import HeroQuiz from './Pages/Quiz/HeroQuiz'
 
 import Login from './Pages/Admin/Login'
 import Dashboard from './Pages/Admin/Dashboard'
+import AdminRoute from './components/admin/AdminRoute'
 
 function UserLayout({ children }) {
   return (
@@ -29,45 +30,18 @@ function App() {
     <BrowserRouter>
       <Routes>
         {/* Halaman Pengunjung */}
-        <Route
-          path="/"
-          element={
-            <UserLayout>
-              <Home />
-            </UserLayout>
-          }
-        />
+        <Route path="/" element={<UserLayout><Home /></UserLayout>} />
+        <Route path="/belajar" element={<UserLayout><HeroHome /></UserLayout>} />
+        <Route path="/tugas" element={<UserLayout><HeroTugas /></UserLayout>} />
+        <Route path="/quiz" element={<UserLayout><HeroQuiz /></UserLayout>} />
 
-        <Route
-          path="/belajar"
-          element={
-            <UserLayout>
-              <HeroHome />
-            </UserLayout>
-          }
-        />
-
-        <Route
-          path="/tugas"
-          element={
-            <UserLayout>
-              <HeroTugas />
-            </UserLayout>
-          }
-        />
-
-        <Route
-          path="/quiz"
-          element={
-            <UserLayout>
-              <HeroQuiz />
-            </UserLayout>
-          }
-        />
-
-        {/* Halaman Admin */}
+        {/* Login Admin */}
         <Route path="/admin/login" element={<Login />} />
-        <Route path="/admin/dashboard" element={<Dashboard />} />
+
+        {/* Halaman yang hanya bisa diakses admin */}
+        <Route element={<AdminRoute />}>
+          <Route path="/admin/dashboard" element={<Dashboard />} />
+        </Route>
       </Routes>
     </BrowserRouter>
   )
