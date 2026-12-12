@@ -16,11 +16,11 @@ function HeroTugas() {
         {/* Left Content */}
         <div className="relative z-20 pb-20 text-center md:pb-0 md:text-left">
 
-          <h1 className="font-hollywood text-2xl font-black uppercase leading-tight tracking-wide text-transparent [-webkit-text-stroke:1px_white] sm:text-4xl md:text-5xl lg:text-[56px]">
-            Akses Latihan
-            <br />
-            Melalui QR Code
-          </h1>
+          <h1 className="font-hollywood text-2xl font-black uppercase leading-tight tracking-wide text-[#25A783] [-webkit-text-stroke:1px_white] sm:text-4xl md:text-5xl lg:text-[56px]">
+  Akses Latihan
+  <br />
+  Melalui QR Code
+</h1>
 
           <p className="mx-auto mt-5 max-w-lg text-sm leading-relaxed text-[#465D57] sm:text-base md:mx-0 md:text-lg">
             Pindai QR Code di samping menggunakan kamera
