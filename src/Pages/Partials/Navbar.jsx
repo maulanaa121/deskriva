@@ -69,9 +69,9 @@ const Navbar = () => {
   const closeMenu = () => setIsOpen(false)
 
   return (
-    <nav className="absolute left-1/2 top-3 z-50 w-[calc(100%-24px)] 
-      -translate-x-1/2 font-poppins sm:top-4 sm:w-[94%] 
-      2xl:max-w-[1600px]">
+    <nav className="fixed left-1/2 top-3 z-50 w-[calc(100%-24px)] 
+  -translate-x-1/2 font-poppins sm:top-4 sm:w-[94%] 
+  2xl:max-w-[1600px]">
 
       {/* Main Navbar */}
       <div className="flex min-h-[64px] items-center justify-between 
