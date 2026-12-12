@@ -1,0 +1,698 @@
+
+import React, { useEffect, useState } from 'react'
+import {
+  Clock,
+  CircleHelp,
+  CheckCircle2,
+  XCircle,
+  Trophy,
+  LoaderCircle,
+  ArrowRight,
+  RotateCcw,
+  UserRound,
+  BookOpen
+} from 'lucide-react'
+
+// ==========================================
+// DATA SOAL QUIZ
+// ==========================================
+
+const questions = [
+  {
+    id: 1,
+    question: 'Teks deskripsi adalah jenis teks yang bertujuan untuk ...',
+    options: [
+      'Menceritakan urutan peristiwa',
+      'Menggambarkan suatu objek secara rinci',
+      'Menjelaskan prosedur melakukan sesuatu',
+      'Mengajak pembaca melakukan suatu tindakan'
+    ],
+    answer: 1
+  },
+  {
+    id: 2,
+    question: 'Tujuan utama teks deskripsi adalah ...',
+    options: [
+      'Memberikan petunjuk kepada pembaca',
+      'Menceritakan pengalaman seseorang',
+      'Menggambarkan objek agar pembaca seolah melihatnya',
+      'Menyampaikan pendapat penulis'
+    ],
+    answer: 2
+  },
+  {
+    id: 3,
+    question: 'Berikut ini yang termasuk objek teks deskripsi adalah ...',
+    options: [
+      'Keindahan Pantai Parangtritis',
+      'Langkah membuat nasi goreng',
+      'Sejarah kemerdekaan Indonesia',
+      'Cara menggunakan komputer'
+    ],
+    answer: 0
+  },
+  {
+    id: 4,
+    question: 'Ciri utama teks deskripsi adalah ...',
+    options: [
+      'Menggunakan kalimat perintah',
+      'Menggunakan banyak dialog',
+      'Menggunakan bahasa yang bersifat membujuk',
+      'Menggambarkan objek secara detail'
+    ],
+    answer: 3
+  },
+  {
+    id: 5,
+    question: 'Struktur teks deskripsi yang berisi gambaran umum objek disebut ...',
+    options: [
+      'Identifikasi',
+      'Penutup',
+      'Argumentasi',
+      'Orientasi'
+    ],
+    answer: 0
+  },
+  {
+    id: 6,
+    question: 'Kata berikut yang termasuk kata sifat adalah ...',
+    options: [
+      'Berlari',
+      'Indah',
+      'Membaca',
+      'Menulis'
+    ],
+    answer: 1
+  },
+  {
+    id: 7,
+    question: 'Kalimat yang menggunakan pancaindra penglihatan adalah ...',
+    options: [
+      'Suara ombak terdengar merdu',
+      'Aroma bunga sangat harum',
+      'Langit terlihat biru cerah',
+      'Permukaan batu terasa kasar'
+    ],
+    answer: 2
+  },
+  {
+    id: 8,
+    question: 'Bagian teks deskripsi yang menjelaskan rincian objek disebut ...',
+    options: [
+      'Identifikasi',
+      'Judul',
+      'Orientasi',
+      'Deskripsi bagian'
+    ],
+    answer: 3
+  },
+  {
+    id: 9,
+    question: 'Berikut merupakan contoh kalimat deskripsi adalah ...',
+    options: [
+      'Gunung itu memiliki puncak yang tinggi dan diselimuti kabut.',
+      'Pertama, siapkan alat dan bahan.',
+      'Saya pergi ke sekolah kemarin.',
+      'Marilah kita menjaga lingkungan.'
+    ],
+    answer: 0
+  },
+  {
+    id: 10,
+    question: 'Dalam menulis teks deskripsi, penggunaan kata konkret bertujuan untuk ...',
+    options: [
+      'Membuat cerita menjadi lebih panjang',
+      'Memperjelas objek yang digambarkan',
+      'Membingungkan pembaca',
+      'Mengurangi informasi'
+    ],
+    answer: 1
+  }
+]
+
+// ==========================================
+// KOMPONEN HERO QUIZ
+// ==========================================
+
+const HeroQuiz = () => {
+  const [phase, setPhase] = useState('loading')
+  const [name, setName] = useState(() => {
+    return localStorage.getItem('deskriva_quiz_name') || ''
+  })
+
+  const [currentQuestion, setCurrentQuestion] = useState(0)
+  const [selectedAnswer, setSelectedAnswer] = useState(null)
+  const [answered, setAnswered] = useState(false)
+  const [score, setScore] = useState(0)
+  const [timeLeft, setTimeLeft] = useState(600)
+
+  // ==========================================
+  // LOADING SCREEN
+  // ==========================================
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setPhase('name')
+    }, 1200)
+
+    return () => clearTimeout(timer)
+  }, [])
+
+  // ==========================================
+  // TIMER QUIZ (10 MENIT)
+  // ==========================================
+
+  useEffect(() => {
+    if (phase !== 'quiz') return
+
+    const interval = setInterval(() => {
+      setTimeLeft((prev) => {
+        if (prev <= 1) {
+          return 0
+        }
+
+        return prev - 1
+      })
+    }, 1000)
+
+    return () => clearInterval(interval)
+  }, [phase])
+
+  // Otomatis menyelesaikan quiz saat waktu habis
+  useEffect(() => {
+    if (phase === 'quiz' && timeLeft === 0) {
+      setPhase('result')
+    }
+  }, [timeLeft, phase])
+
+  // ==========================================
+  // FORMAT WAKTU
+  // ==========================================
+
+  const formatTime = (seconds) => {
+    const minutes = Math.floor(seconds / 60)
+    const remainingSeconds = seconds % 60
+
+    return `${String(minutes).padStart(2, '0')}:${String(
+      remainingSeconds
+    ).padStart(2, '0')}`
+  }
+
+  // ==========================================
+  // MULAI QUIZ
+  // ==========================================
+
+  const startQuiz = (e) => {
+    e.preventDefault()
+
+    const trimmedName = name.trim()
+
+    if (!trimmedName) return
+
+    localStorage.setItem('deskriva_quiz_name', trimmedName)
+
+    setName(trimmedName)
+    setCurrentQuestion(0)
+    setSelectedAnswer(null)
+    setAnswered(false)
+    setScore(0)
+    setTimeLeft(600)
+    setPhase('quiz')
+  }
+
+  // ==========================================
+  // PILIH JAWABAN
+  // ==========================================
+
+  const handleAnswer = (index) => {
+    if (answered || phase !== 'quiz') return
+
+    setSelectedAnswer(index)
+    setAnswered(true)
+
+    if (index === questions[currentQuestion].answer) {
+      setScore((prev) => prev + 1)
+    }
+  }
+
+  // ==========================================
+  // SOAL BERIKUTNYA
+  // ==========================================
+
+  const nextQuestion = () => {
+    if (!answered) return
+
+    if (currentQuestion === questions.length - 1) {
+      setPhase('result')
+      return
+    }
+
+    setCurrentQuestion((prev) => prev + 1)
+    setSelectedAnswer(null)
+    setAnswered(false)
+  }
+
+  // ==========================================
+  // ULANGI QUIZ
+  // ==========================================
+
+  const restartQuiz = () => {
+    setCurrentQuestion(0)
+    setSelectedAnswer(null)
+    setAnswered(false)
+    setScore(0)
+    setTimeLeft(600)
+    setPhase('name')
+  }
+
+  // ==========================================
+  // DATA SOAL AKTIF
+  // ==========================================
+
+  const activeQuestion = questions[currentQuestion]
+
+  const isCorrect = selectedAnswer === activeQuestion?.answer
+
+  const progress = ((currentQuestion + 1) / questions.length) * 100
+
+  // ==========================================
+  // LOADING SCREEN
+  // ==========================================
+
+  if (phase === 'loading') {
+    return (
+      <section className="flex min-h-screen items-center justify-center bg-gradient-to-b from-[#24A987] to-[#DDF5EB] px-4">
+
+        <div className="text-center">
+          <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-white shadow-lg">
+            <BookOpen size={38} className="text-[#25A783]" />
+          </div>
+
+          <h2 className="font-poppins text-2xl font-bold text-white">
+            Deskriva
+          </h2>
+
+          <p className="mt-2 text-sm text-white/90">
+            Menyiapkan petualangan quiz kamu...
+          </p>
+
+          <LoaderCircle
+            size={28}
+            className="mx-auto mt-6 animate-spin text-white"
+          />
+        </div>
+
+      </section>
+    )
+  }
+
+  return (
+    <section className="relative min-h-screen overflow-hidden bg-gradient-to-b from-[#28A98A] via-[#A5DEC9] to-[#F0FAF5] px-4 pb-16 pt-28 font-poppins sm:px-6 sm:pt-32">
+
+      {/* Dekorasi Background */}
+      <div className="pointer-events-none absolute -left-20 top-40 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
+      <div className="pointer-events-none absolute -right-20 bottom-10 h-72 w-72 rounded-full bg-[#25A783]/20 blur-3xl" />
+
+      <div className="relative z-10 mx-auto flex min-h-[calc(100vh-180px)] max-w-4xl items-center justify-center">
+
+        {/* ================================== */}
+        {/* FORM NAMA */}
+        {/* ================================== */}
+
+        {phase === 'name' && (
+
+          <div className="w-full max-w-xl rounded-3xl bg-white p-6 shadow-[0_12px_35px_rgba(0,0,0,0.15)] sm:p-10">
+
+            <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#DDF5EB] text-[#25A783]">
+              <UserRound size={32} />
+            </div>
+
+            <div className="text-center">
+              <span className="rounded-full bg-[#E4F7EF] px-4 py-2 text-xs font-semibold text-[#25A783]">
+                QUIZ DESKRIVA
+              </span>
+
+              <h1 className="mt-5 text-2xl font-bold text-gray-800 sm:text-3xl">
+                Siap Menguji Pengetahuanmu?
+              </h1>
+
+              <p className="mt-3 text-sm leading-relaxed text-gray-500">
+                Sebelum memulai petualangan belajar, silakan
+                masukkan namamu terlebih dahulu.
+              </p>
+            </div>
+
+            <form onSubmit={startQuiz} className="mt-8">
+
+              <label className="mb-2 block text-sm font-semibold text-gray-700">
+                Nama Lengkap
+              </label>
+
+              <input
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Masukkan nama kamu..."
+                maxLength={50}
+                required
+                className="w-full rounded-xl border-2 border-gray-200 bg-gray-50 px-4 py-3.5 text-sm outline-none transition focus:border-[#25A783] focus:bg-white"
+              />
+
+              <div className="mt-5 grid grid-cols-2 gap-3">
+
+                <div className="rounded-xl bg-[#F0FAF5] p-4 text-center">
+                  <Clock className="mx-auto mb-2 text-[#25A783]" size={23} />
+                  <p className="text-xs text-gray-500">Waktu</p>
+                  <p className="font-bold text-gray-800">10 Menit</p>
+                </div>
+
+                <div className="rounded-xl bg-[#F0FAF5] p-4 text-center">
+                  <BookOpen className="mx-auto mb-2 text-[#25A783]" size={23} />
+                  <p className="text-xs text-gray-500">Jumlah Soal</p>
+                  <p className="font-bold text-gray-800">10 Soal</p>
+                </div>
+
+              </div>
+
+              <button
+                type="submit"
+                disabled={!name.trim()}
+                className="mt-7 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#36B994] to-[#168568] px-5 py-4 text-sm font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Mulai Quiz
+                <ArrowRight size={19} />
+              </button>
+
+            </form>
+
+          </div>
+        )}
+
+        {/* ================================== */}
+        {/* HALAMAN QUIZ */}
+        {/* ================================== */}
+
+        {phase === 'quiz' && (
+
+          <div className="w-full rounded-3xl bg-white p-5 shadow-[0_12px_35px_rgba(0,0,0,0.15)] sm:p-8 md:p-10">
+
+            {/* Header Quiz */}
+            <div className="mb-7 flex flex-wrap items-center justify-center gap-3">
+
+              <div className="flex items-center gap-3 rounded-xl bg-gradient-to-r from-[#36B994] to-[#168568] px-6 py-3 text-white shadow-md">
+                <CircleHelp size={23} />
+                <span className="text-sm font-semibold sm:text-base">
+                  Quiz Teks Deskripsi
+                </span>
+              </div>
+
+            </div>
+
+            {/* Progress dan Timer */}
+            <div className="mb-7 flex items-center gap-3 sm:gap-5">
+
+              <div className="flex flex-1 items-center">
+
+                {questions.map((item, index) => (
+                  <React.Fragment key={item.id}>
+
+                    <div
+                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold transition sm:h-9 sm:w-9 sm:text-sm ${
+                        index <= currentQuestion
+                          ? 'bg-[#25A783] text-white'
+                          : 'bg-[#C7DAD3] text-white'
+                      }`}
+                    >
+                      {index + 1}
+                    </div>
+
+                    {index !== questions.length - 1 && (
+                      <div className={`h-1 flex-1 ${
+                        index < currentQuestion
+                          ? 'bg-[#25A783]'
+                          : 'bg-[#C7DAD3]'
+                      }`} />
+                    )}
+
+                  </React.Fragment>
+                ))}
+
+              </div>
+
+              <div className={`flex shrink-0 items-center gap-2 rounded-xl px-3 py-2.5 text-white ${
+                timeLeft <= 60 ? 'bg-red-500' : 'bg-[#53B79D]'
+              }`}>
+                <Clock size={17} />
+                <div>
+                  <p className="text-[10px]">Waktu</p>
+                  <p className="font-mono text-sm font-bold">
+                    {formatTime(timeLeft)}
+                  </p>
+                </div>
+              </div>
+
+            </div>
+
+            {/* Informasi Peserta */}
+            <div className="mb-5 flex items-center justify-between gap-3">
+              <p className="text-xs text-gray-500 sm:text-sm">
+                Peserta: <span className="font-semibold text-[#25A783]">{name}</span>
+              </p>
+
+              <p className="text-xs font-medium text-gray-500 sm:text-sm">
+                Soal {currentQuestion + 1} dari {questions.length}
+              </p>
+            </div>
+
+            {/* Progress Bar */}
+            <div className="mb-6 h-2 overflow-hidden rounded-full bg-gray-100">
+              <div
+                className="h-full rounded-full bg-[#25A783] transition-all duration-500"
+                style={{ width: `${progress}%` }}
+              />
+            </div>
+
+            {/* Pertanyaan */}
+            <div className="mb-5 rounded-2xl bg-[#D8F0E8] p-4 sm:p-5">
+              <p className="text-sm font-medium leading-relaxed text-gray-800 sm:text-base">
+                {activeQuestion.question}
+              </p>
+            </div>
+
+            {/* Pilihan Jawaban */}
+            <div className="space-y-3">
+
+              {activeQuestion.options.map((option, index) => {
+
+                const isSelected = selectedAnswer === index
+                const isAnswerCorrect = index === activeQuestion.answer
+
+                let optionStyle = 'border-[#45B497] hover:bg-[#EAF8F2]'
+
+                if (answered && isAnswerCorrect) {
+                  optionStyle = 'border-green-500 bg-green-50 text-green-700'
+                } else if (answered && isSelected && !isAnswerCorrect) {
+                  optionStyle = 'border-red-500 bg-red-50 text-red-700'
+                } else if (answered) {
+                  optionStyle = 'border-gray-200 bg-gray-50 opacity-60'
+                }
+
+                return (
+                  <button
+                    key={index}
+                    type="button"
+                    disabled={answered}
+                    onClick={() => handleAnswer(index)}
+                    className={`flex w-full items-center gap-3 rounded-xl border-2 p-3 text-left transition-all duration-200 sm:gap-4 sm:p-4 ${optionStyle} disabled:cursor-default`}
+                  >
+
+                    <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-sm font-bold text-white sm:h-9 sm:w-9 ${
+                      answered && isAnswerCorrect
+                        ? 'bg-green-500'
+                        : answered && isSelected
+                          ? 'bg-red-500'
+                          : 'bg-[#25A783]'
+                    }`}>
+                      {String.fromCharCode(65 + index)}
+                    </span>
+
+                    <span className="flex-1 text-xs font-medium leading-relaxed sm:text-sm">
+                      {option}
+                    </span>
+
+                    {answered && isAnswerCorrect && (
+                      <CheckCircle2 className="shrink-0 text-green-600" size={21} />
+                    )}
+
+                    {answered && isSelected && !isAnswerCorrect && (
+                      <XCircle className="shrink-0 text-red-500" size={21} />
+                    )}
+
+                  </button>
+                )
+              })}
+
+            </div>
+
+            {/* Feedback Jawaban */}
+            {answered && (
+
+              <div className={`mt-5 rounded-xl border p-4 ${
+                isCorrect
+                  ? 'border-green-200 bg-green-50'
+                  : 'border-red-200 bg-red-50'
+              }`}>
+
+                <div className="flex items-center gap-2">
+
+                  {isCorrect ? (
+                    <CheckCircle2 className="text-green-600" size={22} />
+                  ) : (
+                    <XCircle className="text-red-500" size={22} />
+                  )}
+
+                  <p className={`text-sm font-bold ${
+                    isCorrect ? 'text-green-700' : 'text-red-600'
+                  }`}>
+                    {isCorrect ? 'Jawaban Benar!' : 'Jawaban Kurang Tepat!'}
+                  </p>
+
+                </div>
+
+                {!isCorrect && (
+                  <p className="mt-2 text-xs leading-relaxed text-gray-600">
+                    Jawaban yang benar adalah:
+                    <span className="ml-1 font-semibold text-green-700">
+                      {activeQuestion.options[activeQuestion.answer]}
+                    </span>
+                  </p>
+                )}
+
+              </div>
+            )}
+
+            {/* Tombol Selanjutnya */}
+            {answered && (
+
+              <button
+                type="button"
+                onClick={nextQuestion}
+                className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#36B994] to-[#168568] px-5 py-4 text-sm font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:shadow-lg"
+              >
+                {currentQuestion === questions.length - 1
+                  ? 'Lihat Hasil Quiz'
+                  : 'Soal Selanjutnya'}
+
+                <ArrowRight size={19} />
+              </button>
+
+            )}
+
+          </div>
+        )}
+
+        {/* ================================== */}
+        {/* HASIL QUIZ */}
+        {/* ================================== */}
+
+        {phase === 'result' && (
+
+          <div className="w-full max-w-xl rounded-3xl bg-white p-6 text-center shadow-[0_12px_35px_rgba(0,0,0,0.15)] sm:p-10">
+
+            {timeLeft === 0 && (
+              <div className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3">
+                <p className="text-sm font-bold text-red-600">
+                  Waktu Habis!
+                </p>
+                <p className="mt-1 text-xs text-red-500">
+                  Waktu pengerjaan 10 menit telah berakhir.
+                  Quiz otomatis diselesaikan.
+                </p>
+              </div>
+            )}
+
+            <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-[#FFF3D5]">
+              <Trophy size={42} className="text-[#E6A72E]" />
+            </div>
+
+            <span className="rounded-full bg-[#E4F7EF] px-4 py-2 text-xs font-semibold text-[#25A783]">
+              QUIZ SELESAI
+            </span>
+
+            <h2 className="mt-5 text-2xl font-bold text-gray-800 sm:text-3xl">
+              Hebat, {name}!
+            </h2>
+
+            <p className="mt-2 text-sm text-gray-500">
+              Kamu telah menyelesaikan Quiz Teks Deskripsi.
+            </p>
+
+            {/* Nilai */}
+            <div className="my-7 rounded-2xl bg-gradient-to-br from-[#36B994] to-[#168568] p-6 text-white">
+              <p className="text-sm font-medium text-white/90">
+                Nilai Kamu
+              </p>
+
+              <h3 className="mt-2 text-5xl font-black">
+                {score * 10}
+              </h3>
+
+              <p className="mt-2 text-xs text-white/80">
+                dari 100 poin
+              </p>
+            </div>
+
+            {/* Statistik */}
+            <div className="grid grid-cols-3 gap-3">
+
+              <div className="rounded-xl bg-green-50 p-3">
+                <CheckCircle2 className="mx-auto mb-2 text-green-600" size={23} />
+                <p className="text-xl font-bold text-green-700">
+                  {score}
+                </p>
+                <p className="text-[10px] text-gray-500 sm:text-xs">
+                  Benar
+                </p>
+              </div>
+
+              <div className="rounded-xl bg-red-50 p-3">
+                <XCircle className="mx-auto mb-2 text-red-500" size={23} />
+                <p className="text-xl font-bold text-red-600">
+                  {questions.length - score}
+                </p>
+                <p className="text-[10px] text-gray-500 sm:text-xs">
+                  Salah / Belum dijawab
+                </p>
+              </div>
+
+              <div className="rounded-xl bg-blue-50 p-3">
+                <BookOpen className="mx-auto mb-2 text-blue-500" size={23} />
+                <p className="text-xl font-bold text-blue-600">
+                  {questions.length}
+                </p>
+                <p className="text-[10px] text-gray-500 sm:text-xs">
+                  Total Soal
+                </p>
+              </div>
+
+            </div>
+
+            <button
+              type="button"
+              onClick={restartQuiz}
+              className="mt-7 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#36B994] to-[#168568] px-5 py-4 text-sm font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:shadow-lg"
+            >
+              <RotateCcw size={18} />
+              Ulangi Quiz
+            </button>
+
+          </div>
+        )}
+
+      </div>
+
+    </section>
+  )
+}
+
+export default HeroQuiz
