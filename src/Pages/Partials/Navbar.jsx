@@ -8,7 +8,9 @@ import {
   Menu,
   X,
   Film,
-  Lightbulb
+  Lightbulb,
+  User,
+  Sparkles
 } from 'lucide-react'
 
 import Logo from '../../assets/Logo.png'
@@ -43,6 +45,16 @@ const Navbar = () => {
       path: '/contoh-teks-deskripsi',
       icon: Lightbulb
     },
+    {
+      name: 'refleksi',
+      path: '/refleksi',
+      icon: Sparkles
+    },
+    {
+      name: 'profil pembuat',
+      path: '/profil-pembuat',
+      icon: User
+    },
   ]
 
   const linkClass = ({ isActive }) =>
@@ -53,7 +65,7 @@ const Navbar = () => {
     }`
 
   return (
-    <nav className="absolute left-1/2 top-4 z-50 w-[94%] max-w-[1300px] -translate-x-1/2 font-poppins">
+    <nav className="absolute left-1/2 top-4 z-50 w-[94%] max-w-full -translate-x-1/2 font-poppins">
 
       <div className="flex items-center justify-between rounded-full border border-gray-200/80 bg-white/90 px-5 py-3 shadow-[0_4px_12px_rgba(0,0,0,0.15)] backdrop-blur-md md:px-7 lg:px-10">
 
