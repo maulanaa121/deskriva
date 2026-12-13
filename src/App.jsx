@@ -6,7 +6,7 @@ import './App.css'
 import TambahSoal from './Pages/Admin/Soal/TambahSoal'
 import Navbar from './components/common/Navbar'
 import Footer from './components/common/Footer'
-
+import EditSoal from './Pages/Admin/Soal/EditSoal'
 import HeroHome from './Pages/Belajar/BelajarSection'
 import HeroTugas from './Pages/Tugas/HeroTugas'
 import HeroQuiz from './Pages/Quiz/HeroQuiz'
@@ -44,6 +44,7 @@ function App() {
             <Route path="dashboard" element={<Dashboard />} />
             <Route path="soal" element={<KelolaSoal />} />
             <Route path="soal/tambah" element={<TambahSoal />} />
+            <Route path="soal/edit/:id" element={<EditSoal />} />
           </Route>
         </Route>
       </Routes>
