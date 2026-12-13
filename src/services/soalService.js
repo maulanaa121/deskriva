@@ -138,3 +138,29 @@ export async function hapusSoal(id) {
 
   return true
 }
+
+
+// Mengambil soal aktif untuk Quiz
+export async function getSoalQuiz() {
+  const { data, error } = await supabase.rpc('ambil_soal')
+
+  if (error) throw error
+
+  // Mengacak urutan soal
+  const soalAcak = [...data].sort(() => Math.random() - 0.5)
+
+  // Mengambil maksimal 10 soal
+  return soalAcak.slice(0, 10)
+}
+
+// Memeriksa jawaban siswa
+export async function cekJawaban(soalId, jawaban) {
+  const { data, error } = await supabase.rpc('cek_jawaban', {
+    p_soal_id: soalId,
+    p_jawaban: jawaban,
+  })
+
+  if (error) throw error
+
+  return data
+}
