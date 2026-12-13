@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from 'react'
 import {
   Clock,
@@ -10,153 +9,77 @@ import {
   ArrowRight,
   RotateCcw,
   UserRound,
-  BookOpen
+  BookOpen,
 } from 'lucide-react'
+
+import {
+  getSoalQuiz,
+  cekJawaban,
+} from '../../services/soalService'
 
 // ==========================================
 // DATA SOAL QUIZ
 // ==========================================
 
-const questions = [
-  {
-    id: 1,
-    question: 'Teks deskripsi adalah jenis teks yang bertujuan untuk ...',
-    options: [
-      'Menceritakan urutan peristiwa',
-      'Menggambarkan suatu objek secara rinci',
-      'Menjelaskan prosedur melakukan sesuatu',
-      'Mengajak pembaca melakukan suatu tindakan'
-    ],
-    answer: 1
-  },
-  {
-    id: 2,
-    question: 'Tujuan utama teks deskripsi adalah ...',
-    options: [
-      'Memberikan petunjuk kepada pembaca',
-      'Menceritakan pengalaman seseorang',
-      'Menggambarkan objek agar pembaca seolah melihatnya',
-      'Menyampaikan pendapat penulis'
-    ],
-    answer: 2
-  },
-  {
-    id: 3,
-    question: 'Berikut ini yang termasuk objek teks deskripsi adalah ...',
-    options: [
-      'Keindahan Pantai Parangtritis',
-      'Langkah membuat nasi goreng',
-      'Sejarah kemerdekaan Indonesia',
-      'Cara menggunakan komputer'
-    ],
-    answer: 0
-  },
-  {
-    id: 4,
-    question: 'Ciri utama teks deskripsi adalah ...',
-    options: [
-      'Menggunakan kalimat perintah',
-      'Menggunakan banyak dialog',
-      'Menggunakan bahasa yang bersifat membujuk',
-      'Menggambarkan objek secara detail'
-    ],
-    answer: 3
-  },
-  {
-    id: 5,
-    question: 'Struktur teks deskripsi yang berisi gambaran umum objek disebut ...',
-    options: [
-      'Identifikasi',
-      'Penutup',
-      'Argumentasi',
-      'Orientasi'
-    ],
-    answer: 0
-  },
-  {
-    id: 6,
-    question: 'Kata berikut yang termasuk kata sifat adalah ...',
-    options: [
-      'Berlari',
-      'Indah',
-      'Membaca',
-      'Menulis'
-    ],
-    answer: 1
-  },
-  {
-    id: 7,
-    question: 'Kalimat yang menggunakan pancaindra penglihatan adalah ...',
-    options: [
-      'Suara ombak terdengar merdu',
-      'Aroma bunga sangat harum',
-      'Langit terlihat biru cerah',
-      'Permukaan batu terasa kasar'
-    ],
-    answer: 2
-  },
-  {
-    id: 8,
-    question: 'Bagian teks deskripsi yang menjelaskan rincian objek disebut ...',
-    options: [
-      'Identifikasi',
-      'Judul',
-      'Orientasi',
-      'Deskripsi bagian'
-    ],
-    answer: 3
-  },
-  {
-    id: 9,
-    question: 'Berikut merupakan contoh kalimat deskripsi adalah ...',
-    options: [
-      'Gunung itu memiliki puncak yang tinggi dan diselimuti kabut.',
-      'Pertama, siapkan alat dan bahan.',
-      'Saya pergi ke sekolah kemarin.',
-      'Marilah kita menjaga lingkungan.'
-    ],
-    answer: 0
-  },
-  {
-    id: 10,
-    question: 'Dalam menulis teks deskripsi, penggunaan kata konkret bertujuan untuk ...',
-    options: [
-      'Membuat cerita menjadi lebih panjang',
-      'Memperjelas objek yang digambarkan',
-      'Membingungkan pembaca',
-      'Mengurangi informasi'
-    ],
-    answer: 1
-  }
-]
 
 // ==========================================
 // KOMPONEN HERO QUIZ
 // ==========================================
 
 const HeroQuiz = () => {
-  const [phase, setPhase] = useState('loading')
+ const [phase, setPhase] = useState('loading')
+
   const [name, setName] = useState(() => {
     return localStorage.getItem('deskriva_quiz_name') || ''
   })
 
+  const [questions, setQuestions] = useState([])
   const [currentQuestion, setCurrentQuestion] = useState(0)
   const [selectedAnswer, setSelectedAnswer] = useState(null)
   const [answered, setAnswered] = useState(false)
   const [score, setScore] = useState(0)
   const [timeLeft, setTimeLeft] = useState(600)
 
+  const [feedback, setFeedback] = useState(null)
+  const [checkingAnswer, setCheckingAnswer] = useState(false)
+  const [loadingError, setLoadingError] = useState('')
+  const [answerError, setAnswerError] = useState('')
+
   // ==========================================
   // LOADING SCREEN
   // ==========================================
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setPhase('name')
-    }, 1200)
+  const fetchQuiz = async () => {
+    try {
+      setPhase('loading')
+      setLoadingError('')
 
-    return () => clearTimeout(timer)
-  }, [])
+      const data = await getSoalQuiz()
+
+      const formattedQuestions = data.map((item) => ({
+        id: item.id,
+        question: item.pertanyaan,
+        options: ['A', 'B', 'C', 'D'].map(
+          (huruf) => item.pilihan[huruf]
+        ),
+      }))
+
+      setQuestions(formattedQuestions)
+
+      // Berikan sedikit waktu agar loading terlihat
+      await new Promise((resolve) => setTimeout(resolve, 1000))
+
+      setPhase('name')
+    } catch (error) {
+      console.error('Gagal mengambil soal:', error)
+      setLoadingError(error.message || 'Gagal mengambil soal dari Supabase.')
+      setPhase('error')
+    }
+  }
+
+  fetchQuiz()
+}, [])
 
   // ==========================================
   // TIMER QUIZ (10 MENIT)
@@ -202,109 +125,138 @@ const HeroQuiz = () => {
   // MULAI QUIZ
   // ==========================================
 
-  const startQuiz = (e) => {
-    e.preventDefault()
+ const startQuiz = (e) => {
+  e.preventDefault()
 
-    const trimmedName = name.trim()
+  const trimmedName = name.trim()
 
-    if (!trimmedName) return
+  if (!trimmedName || questions.length === 0) return
 
-    localStorage.setItem('deskriva_quiz_name', trimmedName)
+  localStorage.setItem('deskriva_quiz_name', trimmedName)
 
-    setName(trimmedName)
-    setCurrentQuestion(0)
-    setSelectedAnswer(null)
-    setAnswered(false)
-    setScore(0)
-    setTimeLeft(600)
-    setPhase('quiz')
-  }
+  setName(trimmedName)
+  setCurrentQuestion(0)
+  setSelectedAnswer(null)
+  setAnswered(false)
+  setScore(0)
+  setFeedback(null)
+  setAnswerError('')
+  setTimeLeft(600)
+  setPhase('quiz')
+}
 
   // ==========================================
   // PILIH JAWABAN
   // ==========================================
 
-  const handleAnswer = (index) => {
-    if (answered || phase !== 'quiz') return
+ const handleAnswer = async (index) => {
+  if (answered || checkingAnswer || phase !== 'quiz') return
 
-    setSelectedAnswer(index)
+  setSelectedAnswer(index)
+  setCheckingAnswer(true)
+  setAnswerError('')
+
+  try {
+    const hurufJawaban = ['A', 'B', 'C', 'D'][index]
+    if (timeLeft <= 0) return
+    const hasil = await cekJawaban(
+      questions[currentQuestion].id,
+      hurufJawaban
+    )
+
+    setFeedback(hasil)
     setAnswered(true)
 
-    if (index === questions[currentQuestion].answer) {
+    if (hasil.benar) {
       setScore((prev) => prev + 1)
     }
+  } catch (error) {
+    console.error('Gagal memeriksa jawaban:', error)
+    setAnswerError('Gagal memeriksa jawaban. Silakan coba pilih kembali.')
+    setSelectedAnswer(null)
+  } finally {
+    setCheckingAnswer(false)
   }
+}
 
   // ==========================================
   // SOAL BERIKUTNYA
   // ==========================================
 
-  const nextQuestion = () => {
-    if (!answered) return
+const nextQuestion = () => {
+  if (!answered) return
 
-    if (currentQuestion === questions.length - 1) {
-      setPhase('result')
-      return
-    }
-
-    setCurrentQuestion((prev) => prev + 1)
-    setSelectedAnswer(null)
-    setAnswered(false)
+  if (currentQuestion === questions.length - 1) {
+    setPhase('result')
+    return
   }
+
+  setCurrentQuestion((prev) => prev + 1)
+  setSelectedAnswer(null)
+  setAnswered(false)
+  setFeedback(null)
+  setAnswerError('')
+}
 
   // ==========================================
   // ULANGI QUIZ
   // ==========================================
 
-  const restartQuiz = () => {
-    setCurrentQuestion(0)
-    setSelectedAnswer(null)
-    setAnswered(false)
-    setScore(0)
-    setTimeLeft(600)
-    setPhase('name')
-  }
+ const restartQuiz = () => {
+  setCurrentQuestion(0)
+  setSelectedAnswer(null)
+  setAnswered(false)
+  setFeedback(null)
+  setAnswerError('')
+  setScore(0)
+  setTimeLeft(600)
+  setPhase('name')
+}
 
   // ==========================================
   // DATA SOAL AKTIF
   // ==========================================
+const activeQuestion = questions[currentQuestion]
 
-  const activeQuestion = questions[currentQuestion]
+const isCorrect = feedback?.benar === true
 
-  const isCorrect = selectedAnswer === activeQuestion?.answer
+const progress = questions.length > 0
+  ? ((currentQuestion + 1) / questions.length) * 100
+  : 0
 
-  const progress = ((currentQuestion + 1) / questions.length) * 100
+const nilaiAkhir = questions.length > 0
+  ? Math.round((score / questions.length) * 100)
+  : 0
 
+const jumlahSalah = questions.length - score
   // ==========================================
   // LOADING SCREEN
   // ==========================================
 
-  if (phase === 'loading') {
-    return (
-      <section className="flex min-h-screen items-center justify-center bg-gradient-to-b from-[#24A987] to-[#DDF5EB] px-4">
+  if (phase === 'error' || (phase === 'name' && questions.length === 0)) {
+  return (
+    <section className="flex min-h-screen items-center justify-center bg-gradient-to-b from-[#28A98A] to-[#DDF5EB] px-4">
+      <div className="w-full max-w-md rounded-3xl bg-white p-8 text-center shadow-xl">
+        <BookOpen size={40} className="mx-auto mb-4 text-[#25A783]" />
 
-        <div className="text-center">
-          <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-white shadow-lg">
-            <BookOpen size={38} className="text-[#25A783]" />
-          </div>
+        <h2 className="text-xl font-bold text-gray-800">
+          Quiz Belum Tersedia
+        </h2>
 
-          <h2 className="font-poppins text-2xl font-bold text-white">
-            Deskriva
-          </h2>
+        <p className="mt-3 text-sm leading-relaxed text-gray-500">
+          {loadingError || 'Belum ada soal aktif yang tersedia. Silakan coba lagi nanti.'}
+        </p>
 
-          <p className="mt-2 text-sm text-white/90">
-            Menyiapkan petualangan quiz kamu...
-          </p>
-
-          <LoaderCircle
-            size={28}
-            className="mx-auto mt-6 animate-spin text-white"
-          />
-        </div>
-
-      </section>
-    )
-  }
+        <button
+          onClick={() => window.location.reload()}
+          className="mt-6 rounded-xl bg-[#25A783] px-6 py-3 text-sm font-semibold text-white"
+        >
+          Coba Lagi
+        </button>
+      </div>
+    </section>
+  )
+}
 
   return (
     <section className="relative min-h-screen overflow-hidden bg-gradient-to-b from-[#28A98A] via-[#A5DEC9] to-[#F0FAF5] px-4 pb-16 pt-28 font-poppins sm:px-6 sm:pt-32">
@@ -369,7 +321,7 @@ const HeroQuiz = () => {
                 <div className="rounded-xl bg-[#F0FAF5] p-4 text-center">
                   <BookOpen className="mx-auto mb-2 text-[#25A783]" size={23} />
                   <p className="text-xs text-gray-500">Jumlah Soal</p>
-                  <p className="font-bold text-gray-800">10 Soal</p>
+                  <p className="font-bold text-gray-800">{questions.length} Soal</p>
                 </div>
 
               </div>
@@ -485,7 +437,9 @@ const HeroQuiz = () => {
               {activeQuestion.options.map((option, index) => {
 
                 const isSelected = selectedAnswer === index
-                const isAnswerCorrect = index === activeQuestion.answer
+                const isAnswerCorrect =
+  answered &&
+  ['A', 'B', 'C', 'D'][index] === feedback?.jawaban_benar
 
                 let optionStyle = 'border-[#45B497] hover:bg-[#EAF8F2]'
 
@@ -560,13 +514,28 @@ const HeroQuiz = () => {
                 </div>
 
                 {!isCorrect && (
-                  <p className="mt-2 text-xs leading-relaxed text-gray-600">
-                    Jawaban yang benar adalah:
-                    <span className="ml-1 font-semibold text-green-700">
-                      {activeQuestion.options[activeQuestion.answer]}
-                    </span>
-                  </p>
-                )}
+  <p className="mt-2 text-xs leading-relaxed text-gray-600">
+    Jawaban yang benar adalah:
+    <span className="ml-1 font-semibold text-green-700">
+      {feedback?.jawaban_benar}
+      {' - '}
+      {activeQuestion.options[
+        ['A', 'B', 'C', 'D'].indexOf(feedback?.jawaban_benar)
+      ]}
+    </span>
+  </p>
+)}
+
+{feedback?.pembahasan && (
+  <div className="mt-3 border-t border-gray-200/70 pt-3">
+    <p className="text-xs font-bold text-gray-700">
+      Pembahasan:
+    </p>
+    <p className="mt-1 text-xs leading-relaxed text-gray-600">
+      {feedback.pembahasan}
+    </p>
+  </div>
+)}
 
               </div>
             )}
@@ -634,7 +603,7 @@ const HeroQuiz = () => {
               </p>
 
               <h3 className="mt-2 text-5xl font-black">
-                {score * 10}
+                {nilaiAkhir}
               </h3>
 
               <p className="mt-2 text-xs text-white/80">
@@ -658,7 +627,7 @@ const HeroQuiz = () => {
               <div className="rounded-xl bg-red-50 p-3">
                 <XCircle className="mx-auto mb-2 text-red-500" size={23} />
                 <p className="text-xl font-bold text-red-600">
-                  {questions.length - score}
+                  {jumlahSalah}
                 </p>
                 <p className="text-[10px] text-gray-500 sm:text-xs">
                   Salah / Belum dijawab
