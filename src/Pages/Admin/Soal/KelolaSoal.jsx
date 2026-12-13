@@ -9,15 +9,42 @@ import {
   Trash2,
   Eye,
 } from 'lucide-react'
-import { getSemuaSoal } from '../../../services/soalService'
-
+import {
+  getSemuaSoal,
+  hapusSoal
+} from '../../../services/soalService'
 function KelolaSoal() {
   const navigate = useNavigate()
-
+  const [deletingId, setDeletingId] = useState(null)
+  const [success, setSuccess] = useState('')
   const [soal, setSoal] = useState([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [error, setError] = useState('')
+
+  const handleHapusSoal = async (id) => {
+  const konfirmasi = window.confirm(
+    'Apakah kamu yakin ingin menghapus soal ini? Data yang sudah dihapus tidak dapat dikembalikan.'
+  )
+
+  if (!konfirmasi) return
+
+  try {
+    setDeletingId(id)
+    setError('')
+    setSuccess('')
+
+    await hapusSoal(id)
+
+    setSoal((prev) => prev.filter((item) => item.id !== id))
+
+    setSuccess('Soal berhasil dihapus.')
+  } catch (err) {
+    setError(err.message || 'Gagal menghapus soal.')
+  } finally {
+    setDeletingId(null)
+  }
+}
 
   const fetchSoal = async () => {
     try {
@@ -64,7 +91,11 @@ function KelolaSoal() {
           Tambah Soal
         </button>
       </div>
-
+      {success && (
+  <div className="p-4 text-sm text-green-700 bg-green-50 border border-green-100 rounded-xl">
+    {success}
+  </div>
+)}
       {/* Tabel */}
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
 
@@ -185,12 +216,17 @@ function KelolaSoal() {
                         </button>
 
                         <button
-                          title="Hapus"
-                          onClick={() => alert('Fitur hapus akan dibuat pada tahap berikutnya.')}
-                          className="p-2 text-red-500 hover:bg-red-50 rounded-lg"
-                        >
-                          <Trash2 size={17} />
-                        </button>
+  title="Hapus"
+  onClick={() => handleHapusSoal(item.id)}
+  disabled={deletingId === item.id}
+  className="p-2 text-red-500 hover:bg-red-50 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
+>
+  {deletingId === item.id ? (
+    <span className="text-xs">...</span>
+  ) : (
+    <Trash2 size={17} />
+  )}
+</button>
                       </div>
                     </td>
                   </tr>
