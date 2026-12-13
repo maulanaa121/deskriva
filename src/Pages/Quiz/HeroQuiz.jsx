@@ -49,37 +49,60 @@ const HeroQuiz = () => {
   // LOADING SCREEN
   // ==========================================
 
-  useEffect(() => {
+
+useEffect(() => {
+  let isMounted = true
+
   const fetchQuiz = async () => {
     try {
       setPhase('loading')
       setLoadingError('')
 
+      console.log('Mulai mengambil soal dari Supabase...')
+
       const data = await getSoalQuiz()
+
+      console.log('Data soal dari Supabase:', data)
+
+      if (!data || data.length === 0) {
+        throw new Error('Belum ada soal aktif yang tersedia.')
+      }
 
       const formattedQuestions = data.map((item) => ({
         id: item.id,
         question: item.pertanyaan,
         options: ['A', 'B', 'C', 'D'].map(
-          (huruf) => item.pilihan[huruf]
+          (huruf) => item.pilihan?.[huruf] || ''
         ),
       }))
 
-      setQuestions(formattedQuestions)
+      if (isMounted) {
+        setQuestions(formattedQuestions)
 
-      // Berikan sedikit waktu agar loading terlihat
-      await new Promise((resolve) => setTimeout(resolve, 1000))
+        // Menampilkan loading minimal 1 detik
+        await new Promise((resolve) => setTimeout(resolve, 1000))
 
-      setPhase('name')
+        setPhase('name')
+      }
     } catch (error) {
       console.error('Gagal mengambil soal:', error)
-      setLoadingError(error.message || 'Gagal mengambil soal dari Supabase.')
-      setPhase('error')
+
+      if (isMounted) {
+        setLoadingError(
+          error.message || 'Gagal mengambil soal dari Supabase.'
+        )
+        setPhase('error')
+      }
     }
   }
 
   fetchQuiz()
+
+  return () => {
+    isMounted = false
+  }
 }, [])
+
 
   // ==========================================
   // TIMER QUIZ (10 MENIT)
@@ -233,26 +256,22 @@ const jumlahSalah = questions.length - score
   // LOADING SCREEN
   // ==========================================
 
-  if (phase === 'error' || (phase === 'name' && questions.length === 0)) {
+if (phase === 'loading') {
   return (
     <section className="flex min-h-screen items-center justify-center bg-gradient-to-b from-[#28A98A] to-[#DDF5EB] px-4">
-      <div className="w-full max-w-md rounded-3xl bg-white p-8 text-center shadow-xl">
-        <BookOpen size={40} className="mx-auto mb-4 text-[#25A783]" />
+      <div className="text-center">
+        <LoaderCircle
+          size={48}
+          className="mx-auto animate-spin text-[#25A783]"
+        />
 
-        <h2 className="text-xl font-bold text-gray-800">
-          Quiz Belum Tersedia
+        <h2 className="mt-5 text-xl font-bold text-gray-800">
+          Menyiapkan Quiz...
         </h2>
 
-        <p className="mt-3 text-sm leading-relaxed text-gray-500">
-          {loadingError || 'Belum ada soal aktif yang tersedia. Silakan coba lagi nanti.'}
+        <p className="mt-2 text-sm text-gray-600">
+          Sedang mengambil soal dari database.
         </p>
-
-        <button
-          onClick={() => window.location.reload()}
-          className="mt-6 rounded-xl bg-[#25A783] px-6 py-3 text-sm font-semibold text-white"
-        >
-          Coba Lagi
-        </button>
       </div>
     </section>
   )
@@ -518,7 +537,7 @@ const jumlahSalah = questions.length - score
     Jawaban yang benar adalah:
     <span className="ml-1 font-semibold text-green-700">
       {feedback?.jawaban_benar}
-      {' - '}
+      {' : '}
       {activeQuestion.options[
         ['A', 'B', 'C', 'D'].indexOf(feedback?.jawaban_benar)
       ]}

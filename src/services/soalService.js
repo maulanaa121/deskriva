@@ -144,12 +144,13 @@ export async function hapusSoal(id) {
 export async function getSoalQuiz() {
   const { data, error } = await supabase.rpc('ambil_soal')
 
-  if (error) throw error
+  if (error) {
+    console.error('Error Supabase:', error)
+    throw error
+  }
 
-  // Mengacak urutan soal
   const soalAcak = [...data].sort(() => Math.random() - 0.5)
 
-  // Mengambil maksimal 10 soal
   return soalAcak.slice(0, 10)
 }
 
