@@ -216,17 +216,17 @@ function KelolaSoal() {
                         </button>
 
                         <button
-  title="Hapus"
-  onClick={() => handleHapusSoal(item.id)}
-  disabled={deletingId === item.id}
-  className="p-2 text-red-500 hover:bg-red-50 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
->
-  {deletingId === item.id ? (
-    <span className="text-xs">...</span>
-  ) : (
-    <Trash2 size={17} />
-  )}
-</button>
+                          title="Hapus"
+                          onClick={() => handleHapusSoal(item.id)}
+                          disabled={deletingId === item.id}
+                          className="p-2 text-red-500 hover:bg-red-50 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          {deletingId === item.id ? (
+                            <span className="text-xs">...</span>
+                          ) : (
+                            <Trash2 size={17} />
+                          )}
+                        </button>
                       </div>
                     </td>
                   </tr>
