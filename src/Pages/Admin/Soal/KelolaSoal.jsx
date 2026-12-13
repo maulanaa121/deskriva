@@ -21,7 +21,8 @@ function KelolaSoal() {
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [error, setError] = useState('')
-
+  const [filterKategori, setFilterKategori] = useState('Semua')
+  const [filterTingkat, setFilterTingkat] = useState('Semua')
   const handleHapusSoal = async (id) => {
   const konfirmasi = window.confirm(
     'Apakah kamu yakin ingin menghapus soal ini? Data yang sudah dihapus tidak dapat dikembalikan.'
@@ -64,9 +65,27 @@ function KelolaSoal() {
     fetchSoal()
   }, [])
 
-  const filteredSoal = soal.filter((item) =>
-    item.pertanyaan.toLowerCase().includes(search.toLowerCase())
-  )
+  // Mengambil kategori unik dari data soal
+const daftarKategori = [
+  ...new Set(soal.map((item) => item.kategori).filter(Boolean))
+]
+
+// Mengambil tingkat kesulitan unik dari data soal
+const daftarTingkat = [
+  ...new Set(soal.map((item) => item.tingkat).filter(Boolean))
+]
+
+  const filteredSoal = soal.filter((item) => {
+  const cocokKategori =
+    filterKategori === 'Semua' ||
+    item.kategori === filterKategori
+
+  const cocokTingkat =
+    filterTingkat === 'Semua' ||
+    item.tingkat === filterTingkat
+
+  return cocokKategori && cocokTingkat
+})
 
   return (
     <div className="space-y-6">
@@ -99,23 +118,69 @@ function KelolaSoal() {
       {/* Tabel */}
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
 
-        {/* Search */}
-        <div className="p-5 border-b border-gray-100">
-          <div className="relative max-w-md">
-            <Search
-              size={18}
-              className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"
-            />
+        
+{/* Filter */}
+<div className="p-5 border-b border-gray-100">
+  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Cari pertanyaan soal..."
-              className="w-full pl-11 pr-4 py-3 border border-gray-200 rounded-xl text-sm outline-none focus:border-[#25A783]"
-            />
-          </div>
-        </div>
+    {/* Filter Kategori */}
+    <div>
+      <label className="block text-sm font-medium text-gray-600 mb-2">
+        Kategori Soal
+      </label>
+
+      <select
+        value={filterKategori}
+        onChange={(e) => setFilterKategori(e.target.value)}
+        className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm outline-none focus:border-[#25A783] bg-white"
+      >
+        <option value="Semua">Semua Kategori</option>
+
+        {daftarKategori.map((kategori) => (
+          <option key={kategori} value={kategori}>
+            {kategori}
+          </option>
+        ))}
+      </select>
+    </div>
+
+    {/* Filter Tingkat */}
+    <div>
+      <label className="block text-sm font-medium text-gray-600 mb-2">
+        Tingkat Kesulitan
+      </label>
+
+      <select
+        value={filterTingkat}
+        onChange={(e) => setFilterTingkat(e.target.value)}
+        className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm outline-none focus:border-[#25A783] bg-white"
+      >
+        <option value="Semua">Semua Tingkat</option>
+
+        {daftarTingkat.map((tingkat) => (
+          <option key={tingkat} value={tingkat}>
+            {tingkat}
+          </option>
+        ))}
+      </select>
+    </div>
+
+  </div>
+
+  {/* Reset Filter */}
+  {(filterKategori !== 'Semua' || filterTingkat !== 'Semua') && (
+    <button
+      onClick={() => {
+        setFilterKategori('Semua')
+        setFilterTingkat('Semua')
+      }}
+      className="mt-3 text-sm font-semibold text-[#25A783] hover:text-[#15803D]"
+    >
+      Reset Filter
+    </button>
+  )}
+</div>
+
 
         {/* Error */}
         {error && (
@@ -136,13 +201,15 @@ function KelolaSoal() {
             </div>
 
             <h3 className="font-semibold text-gray-700">
-              {search ? 'Soal Tidak Ditemukan' : 'Belum Ada Soal'}
+              {soal.length === 0
+  ? 'Belum Ada Soal'
+  : 'Soal Tidak Ditemukan'}
             </h3>
 
             <p className="text-sm text-gray-400 mt-2">
-              {search
-                ? 'Coba gunakan kata kunci lainnya.'
-                : 'Silakan tambahkan soal pertama.'}
+             {soal.length === 0
+  ? 'Silakan tambahkan soal pertama.'
+  : 'Tidak ada soal yang sesuai dengan filter yang dipilih.'}
             </p>
 
             {!search && (
@@ -201,7 +268,7 @@ function KelolaSoal() {
                       <div className="flex items-center justify-center gap-2">
                         <button
                           title="Lihat"
-                          onClick={() => navigate(`/admin/soal/edit/${item.id}`)}
+                          onClick={() => navigate(`/admin/soal/detail/${item.id}`)}
                           className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg"
                         >
                           <Eye size={17} />
