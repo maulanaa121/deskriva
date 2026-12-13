@@ -14,6 +14,7 @@ import KelolaSoal from './Pages/Admin/Soal/KelolaSoal'
 import Login from './Pages/Admin/Login'
 import Dashboard from './Pages/Admin/Dashboard'
 import AdminRoute from './components/admin/AdminRoute'
+import DetailSoal from './Pages/Admin/Soal/DetailSoal'
 
 function UserLayout({ children }) {
   return (
@@ -45,6 +46,7 @@ function App() {
             <Route path="soal" element={<KelolaSoal />} />
             <Route path="soal/tambah" element={<TambahSoal />} />
             <Route path="soal/edit/:id" element={<EditSoal />} />
+            <Route path="/admin/soal/detail/:id" element={<DetailSoal />} />
           </Route>
         </Route>
       </Routes>
