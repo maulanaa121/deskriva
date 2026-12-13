@@ -81,3 +81,46 @@ export async function tambahSoal(dataSoal) {
 
   return data
 }
+// Mengambil satu soal berdasarkan ID
+export async function getSoalById(id) {
+  const { data, error } = await supabase
+    .from('soal')
+    .select(`
+      id,
+      pertanyaan,
+      pilihan,
+      jawaban_benar,
+      pembahasan,
+      kategori,
+      tingkat,
+      aktif
+    `)
+    .eq('id', id)
+    .single()
+
+  if (error) throw error
+
+  return data
+}
+
+// Memperbarui soal
+export async function updateSoal(id, dataSoal) {
+  const { data, error } = await supabase
+    .from('soal')
+    .update({
+      pertanyaan: dataSoal.pertanyaan,
+      pilihan: dataSoal.pilihan,
+      jawaban_benar: dataSoal.jawaban_benar,
+      pembahasan: dataSoal.pembahasan,
+      kategori: dataSoal.kategori,
+      tingkat: dataSoal.tingkat,
+      aktif: dataSoal.aktif,
+    })
+    .eq('id', id)
+    .select()
+    .single()
+
+  if (error) throw error
+
+  return data
+}
