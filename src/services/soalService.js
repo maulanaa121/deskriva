@@ -124,3 +124,17 @@ export async function updateSoal(id, dataSoal) {
 
   return data
 }
+
+// Menghapus soal berdasarkan ID
+export async function hapusSoal(id) {
+  const { error } = await supabase
+    .from('soal')
+    .delete()
+    .eq('id', id)
+
+  if (error) {
+    throw error
+  }
+
+  return true
+}
