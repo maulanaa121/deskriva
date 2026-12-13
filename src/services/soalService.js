@@ -1,6 +1,7 @@
 
 import { supabase } from '../lib/supabase'
 
+
 // Mengambil statistik soal untuk dashboard admin
 export async function getStatistikSoal() {
   const { data, error } = await supabase
@@ -49,6 +50,30 @@ export async function getSemuaSoal() {
     .from('soal')
     .select('id, pertanyaan, kategori, tingkat, aktif, created_at')
     .order('created_at', { ascending: false })
+
+  if (error) {
+    throw error
+  }
+
+  return data
+}
+// Menambahkan soal baru
+export async function tambahSoal(dataSoal) {
+  const { data, error } = await supabase
+    .from('soal')
+    .insert([
+      {
+        pertanyaan: dataSoal.pertanyaan,
+        pilihan: dataSoal.pilihan,
+        jawaban_benar: dataSoal.jawaban_benar,
+        pembahasan: dataSoal.pembahasan,
+        kategori: dataSoal.kategori,
+        tingkat: dataSoal.tingkat,
+        aktif: dataSoal.aktif,
+      },
+    ])
+    .select()
+    .single()
 
   if (error) {
     throw error
