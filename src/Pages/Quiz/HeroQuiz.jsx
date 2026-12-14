@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react'
+
+import React, { useEffect, useRef, useState } from 'react'
 import {
   Clock,
   CircleHelp,
@@ -14,8 +15,11 @@ import {
 
 import {
   getSoalQuiz,
-  cekJawaban,
+  mulaiQuiz,
+  jawabQuiz,
+  selesaikanQuiz,
 } from '../../services/soalService'
+
 
 // ==========================================
 // DATA SOAL QUIZ
@@ -44,6 +48,16 @@ const HeroQuiz = () => {
   const [checkingAnswer, setCheckingAnswer] = useState(false)
   const [loadingError, setLoadingError] = useState('')
   const [answerError, setAnswerError] = useState('')
+
+
+  const [hasilQuizId, setHasilQuizId] = useState(null)
+  const [hasilAkhir, setHasilAkhir] = useState(null)
+  const [finishError, setFinishError] = useState('')
+  const [isFinishing, setIsFinishing] = useState(false)
+
+  // Mencegah proses penyelesaian Quiz dipanggil berkali-kali
+  const finishStartedRef = useRef(false)
+
 
   // ==========================================
   // LOADING SCREEN
@@ -104,32 +118,64 @@ useEffect(() => {
 }, [])
 
 
+const finishQuiz = async (waktuHabis = false) => {
+  if (!hasilQuizId || finishStartedRef.current) return
+
+  finishStartedRef.current = true
+  setIsFinishing(true)
+  setFinishError('')
+
+  try {
+    const hasil = await selesaikanQuiz(
+      hasilQuizId,
+      waktuHabis
+    )
+
+    // Nilai dari Supabase menjadi sumber hasil akhir
+    setHasilAkhir(hasil)
+    setScore(hasil.jumlah_benar)
+
+    setPhase('result')
+  } catch (error) {
+    console.error('Gagal menyimpan hasil Quiz:', error)
+
+    setFinishError(
+      error.message || 'Gagal menyimpan hasil Quiz.'
+    )
+
+    // Izinkan pengguna mencoba menyimpan kembali
+    finishStartedRef.current = false
+  } finally {
+    setIsFinishing(false)
+  }
+}
+
+
   // ==========================================
   // TIMER QUIZ (10 MENIT)
   // ==========================================
 
-  useEffect(() => {
-    if (phase !== 'quiz') return
 
-    const interval = setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev <= 1) {
-          return 0
-        }
+useEffect(() => {
+  if (phase !== 'quiz') return
 
-        return prev - 1
-      })
-    }, 1000)
+  const interval = setInterval(() => {
+    setTimeLeft((prev) => {
+      if (prev <= 1) return 0
+      return prev - 1
+    })
+  }, 1000)
 
-    return () => clearInterval(interval)
-  }, [phase])
+  return () => clearInterval(interval)
+}, [phase])
 
-  // Otomatis menyelesaikan quiz saat waktu habis
-  useEffect(() => {
-    if (phase === 'quiz' && timeLeft === 0) {
-      setPhase('result')
-    }
-  }, [timeLeft, phase])
+// Otomatis menyimpan hasil ketika waktu habis
+useEffect(() => {
+  if (phase === 'quiz' && timeLeft === 0) {
+    finishQuiz(true)
+  }
+}, [timeLeft, phase])
+
 
   // ==========================================
   // FORMAT WAKTU
@@ -148,32 +194,66 @@ useEffect(() => {
   // MULAI QUIZ
   // ==========================================
 
- const startQuiz = (e) => {
+
+const startQuiz = async (e) => {
   e.preventDefault()
 
   const trimmedName = name.trim()
 
   if (!trimmedName || questions.length === 0) return
 
-  localStorage.setItem('deskriva_quiz_name', trimmedName)
+  try {
+    setPhase('loading')
+    setLoadingError('')
+    setFinishError('')
 
-  setName(trimmedName)
-  setCurrentQuestion(0)
-  setSelectedAnswer(null)
-  setAnswered(false)
-  setScore(0)
-  setFeedback(null)
-  setAnswerError('')
-  setTimeLeft(600)
-  setPhase('quiz')
+    finishStartedRef.current = false
+
+    // Membuat sesi Quiz dan menyimpan nama peserta
+    const id = await mulaiQuiz(
+      trimmedName,
+      questions.map((item) => item.id)
+    )
+
+    setHasilQuizId(id)
+    setHasilAkhir(null)
+
+    localStorage.setItem('deskriva_quiz_name', trimmedName)
+
+    setName(trimmedName)
+    setCurrentQuestion(0)
+    setSelectedAnswer(null)
+    setAnswered(false)
+    setScore(0)
+    setFeedback(null)
+    setAnswerError('')
+    setTimeLeft(600)
+
+    setPhase('quiz')
+  } catch (error) {
+    console.error('Gagal memulai Quiz:', error)
+
+    setLoadingError(
+      error.message || 'Gagal memulai Quiz. Silakan coba lagi.'
+    )
+
+    setPhase('error')
+  }
 }
+
 
   // ==========================================
   // PILIH JAWABAN
   // ==========================================
 
- const handleAnswer = async (index) => {
-  if (answered || checkingAnswer || phase !== 'quiz') return
+
+const handleAnswer = async (index) => {
+  if (
+    answered ||
+    checkingAnswer ||
+    phase !== 'quiz' ||
+    !hasilQuizId
+  ) return
 
   setSelectedAnswer(index)
   setCheckingAnswer(true)
@@ -181,8 +261,9 @@ useEffect(() => {
 
   try {
     const hurufJawaban = ['A', 'B', 'C', 'D'][index]
-    if (timeLeft <= 0) return
-    const hasil = await cekJawaban(
+
+    const hasil = await jawabQuiz(
+      hasilQuizId,
       questions[currentQuestion].id,
       hurufJawaban
     )
@@ -195,7 +276,11 @@ useEffect(() => {
     }
   } catch (error) {
     console.error('Gagal memeriksa jawaban:', error)
-    setAnswerError('Gagal memeriksa jawaban. Silakan coba pilih kembali.')
+
+    setAnswerError(
+      error.message || 'Gagal memeriksa jawaban. Silakan coba kembali.'
+    )
+
     setSelectedAnswer(null)
   } finally {
     setCheckingAnswer(false)
@@ -210,7 +295,7 @@ const nextQuestion = () => {
   if (!answered) return
 
   if (currentQuestion === questions.length - 1) {
-    setPhase('result')
+    finishQuiz(false)
     return
   }
 
@@ -221,11 +306,13 @@ const nextQuestion = () => {
   setAnswerError('')
 }
 
+
   // ==========================================
   // ULANGI QUIZ
   // ==========================================
 
- const restartQuiz = () => {
+
+const restartQuiz = () => {
   setCurrentQuestion(0)
   setSelectedAnswer(null)
   setAnswered(false)
@@ -233,8 +320,17 @@ const nextQuestion = () => {
   setAnswerError('')
   setScore(0)
   setTimeLeft(600)
+
+  setHasilQuizId(null)
+  setHasilAkhir(null)
+  setFinishError('')
+  setIsFinishing(false)
+
+  finishStartedRef.current = false
+
   setPhase('name')
 }
+
 
   // ==========================================
   // DATA SOAL AKTIF
@@ -247,11 +343,11 @@ const progress = questions.length > 0
   ? ((currentQuestion + 1) / questions.length) * 100
   : 0
 
-const nilaiAkhir = questions.length > 0
-  ? Math.round((score / questions.length) * 100)
-  : 0
 
-const jumlahSalah = questions.length - score
+const nilaiAkhir = hasilAkhir?.nilai ?? 0
+
+const jumlahSalah = hasilAkhir?.jumlah_salah ?? 0
+
   // ==========================================
   // LOADING SCREEN
   // ==========================================
@@ -474,7 +570,7 @@ if (phase === 'loading') {
                   <button
                     key={index}
                     type="button"
-                    disabled={answered}
+                    disabled={answered || checkingAnswer}
                     onClick={() => handleAnswer(index)}
                     className={`flex w-full items-center gap-3 rounded-xl border-2 p-3 text-left transition-all duration-200 sm:gap-4 sm:p-4 ${optionStyle} disabled:cursor-default`}
                   >
@@ -506,6 +602,12 @@ if (phase === 'loading') {
               })}
 
             </div>
+            {checkingAnswer && (
+                <div className="mt-4 flex items-center justify-center gap-2 text-sm text-[#25A783]">
+                  <LoaderCircle size={18} className="animate-spin" />
+                  Memeriksa jawaban...
+                </div>
+              )}
 
             {/* Feedback Jawaban */}
             {answered && (
@@ -558,6 +660,24 @@ if (phase === 'loading') {
 
               </div>
             )}
+
+{finishError && (
+  <div className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4">
+    <p className="text-sm text-red-600">
+      {finishError}
+    </p>
+
+    <button
+      type="button"
+      onClick={() => finishQuiz(timeLeft === 0)}
+      disabled={isFinishing}
+      className="mt-3 rounded-lg bg-red-500 px-4 py-2 text-xs font-semibold text-white disabled:opacity-50"
+    >
+      {isFinishing ? 'Menyimpan...' : 'Coba Simpan Hasil'}
+    </button>
+  </div>
+)}
+
 
             {/* Tombol Selanjutnya */}
             {answered && (
