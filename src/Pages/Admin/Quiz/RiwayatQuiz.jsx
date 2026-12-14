@@ -484,30 +484,40 @@ function RiwayatQuiz() {
                               className="shrink-0 text-red-500"
                             />
                           )}
-                        </div>
+                        </div>                        
+                            <div className="mt-4 space-y-3 text-sm">
 
-                        <div className="mt-3 space-y-2 text-xs">
-                          <p className="text-gray-600">
-                            Jawaban peserta:
-                            <span className={`ml-2 font-bold ${
-                              jawaban.benar
-                                ? 'text-green-700'
-                                : 'text-red-600'
-                            }`}>
-                              {jawaban.jawaban_dipilih}
-                            </span>
-                          </p>
+                            {/* Jawaban peserta */}
+                            <div className="rounded-lg bg-white p-3">
+                                <p className="text-xs font-medium text-gray-400 mb-1">
+                                Jawaban Peserta
+                                </p>
 
-                          {!jawaban.benar && (
-                            <p className="text-gray-600">
-                              Jawaban benar:
-                              <span className="ml-2 font-bold text-green-700">
-                                {jawaban.jawaban_benar}
-                              </span>
-                            </p>
-                          )}
-                        </div>
+                                <p className={`font-semibold ${
+                                jawaban.benar ? 'text-green-700' : 'text-red-600'
+                                }`}>
+                                {jawaban.jawaban_dipilih}. {
+                                    jawaban.soal?.pilihan?.[jawaban.jawaban_dipilih]
+                                    || 'Teks pilihan tidak tersedia'
+                                }
+                                </p>
+                            </div>
 
+                            {/* Jawaban benar */}
+                            <div className="rounded-lg bg-white p-3">
+                                <p className="text-xs font-medium text-gray-400 mb-1">
+                                Jawaban Benar
+                                </p>
+
+                                <p className="font-semibold text-green-700">
+                                {jawaban.jawaban_benar}. {
+                                    jawaban.soal?.pilihan?.[jawaban.jawaban_benar]
+                                    || 'Teks pilihan tidak tersedia'
+                                }
+                                </p>
+                            </div>
+
+                            </div>
                       </div>
                     ))}
                   </div>
