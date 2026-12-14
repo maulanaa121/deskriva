@@ -165,3 +165,52 @@ export async function cekJawaban(soalId, jawaban) {
 
   return data
 }
+
+
+// ==========================================
+// MEMULAI QUIZ
+// ==========================================
+
+export async function mulaiQuiz(namaPeserta, daftarSoal) {
+  const { data, error } = await supabase.rpc('mulai_quiz', {
+    p_nama_peserta: namaPeserta,
+    p_daftar_soal: daftarSoal,
+  })
+
+  if (error) throw error
+
+  return data
+}
+
+
+// ==========================================
+// MEMERIKSA DAN MENYIMPAN JAWABAN
+// ==========================================
+
+export async function jawabQuiz(hasilQuizId, soalId, jawaban) {
+  const { data, error } = await supabase.rpc('jawab_quiz', {
+    p_hasil_quiz_id: hasilQuizId,
+    p_soal_id: soalId,
+    p_jawaban: jawaban,
+  })
+
+  if (error) throw error
+
+  return data
+}
+
+
+// ==========================================
+// MENYELESAIKAN QUIZ
+// ==========================================
+
+export async function selesaikanQuiz(hasilQuizId, waktuHabis = false) {
+  const { data, error } = await supabase.rpc('selesaikan_quiz', {
+    p_hasil_quiz_id: hasilQuizId,
+    p_waktu_habis: waktuHabis,
+  })
+
+  if (error) throw error
+
+  return data
+}
