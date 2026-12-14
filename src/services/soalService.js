@@ -214,3 +214,53 @@ export async function selesaikanQuiz(hasilQuizId, waktuHabis = false) {
 
   return data
 }
+
+
+/**
+ * Mengambil seluruh riwayat pengerjaan Quiz untuk admin.
+ */
+export async function getRiwayatQuiz() {
+  const { data, error } = await supabase
+    .from('hasil_quiz')
+    .select(`
+      id,
+      nama_peserta,
+      total_soal,
+      jumlah_benar,
+      jumlah_salah,
+      nilai,
+      waktu_pengerjaan,
+      status,
+      mulai_pada,
+      selesai_pada,
+      created_at
+    `)
+    .order('created_at', { ascending: false })
+
+  if (error) throw error
+
+  return data
+}
+
+/**
+ * Mengambil detail jawaban berdasarkan ID pengerjaan.
+ */
+export async function getDetailHasilQuiz(hasilQuizId) {
+  const { data, error } = await supabase
+    .from('detail_jawaban_quiz')
+    .select(`
+      id,
+      soal_id,
+      pertanyaan,
+      jawaban_dipilih,
+      jawaban_benar,
+      benar,
+      created_at
+    `)
+    .eq('hasil_quiz_id', hasilQuizId)
+    .order('created_at', { ascending: true })
+
+  if (error) throw error
+
+  return data
+}
