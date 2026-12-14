@@ -245,6 +245,7 @@ export async function getRiwayatQuiz() {
 /**
  * Mengambil detail jawaban berdasarkan ID pengerjaan.
  */
+
 export async function getDetailHasilQuiz(hasilQuizId) {
   const { data, error } = await supabase
     .from('detail_jawaban_quiz')
@@ -255,7 +256,10 @@ export async function getDetailHasilQuiz(hasilQuizId) {
       jawaban_dipilih,
       jawaban_benar,
       benar,
-      created_at
+      created_at,
+      soal (
+        pilihan
+      )
     `)
     .eq('hasil_quiz_id', hasilQuizId)
     .order('created_at', { ascending: true })
