@@ -7,20 +7,30 @@ function AdminLayout() {
   const location = useLocation()
 
   const getPageTitle = () => {
-    if (location.pathname === '/admin/dashboard') {
+    const path = location.pathname
+
+    if (path === '/admin/dashboard') {
       return 'Dashboard'
     }
 
-    if (location.pathname === '/admin/soal') {
+    if (path === '/admin/soal') {
       return 'Kelola Soal'
     }
 
-    if (location.pathname === '/admin/soal/tambah') {
+    if (path === '/admin/soal/tambah') {
       return 'Tambah Soal'
     }
 
-    if (location.pathname.startsWith('/admin/soal/edit/')) {
+    if (path.startsWith('/admin/soal/edit/')) {
       return 'Edit Soal'
+    }
+
+    if (path.startsWith('/admin/soal/detail/')) {
+      return 'Detail Soal'
+    }
+
+    if (path === '/admin/quiz') {
+      return 'Riwayat Quiz'
     }
 
     return 'Admin Panel'
