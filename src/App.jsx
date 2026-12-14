@@ -1,4 +1,3 @@
-
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import AdminLayout from './components/admin/AdminLayout'
 import Home from './Pages/Home'
@@ -15,6 +14,7 @@ import Login from './Pages/Admin/Login'
 import Dashboard from './Pages/Admin/Dashboard'
 import AdminRoute from './components/admin/AdminRoute'
 import DetailSoal from './Pages/Admin/Soal/DetailSoal'
+import RiwayatQuiz from './Pages/Admin/Quiz/RiwayatQuiz'
 
 function UserLayout({ children }) {
   return (
@@ -47,6 +47,7 @@ function App() {
             <Route path="soal/tambah" element={<TambahSoal />} />
             <Route path="soal/edit/:id" element={<EditSoal />} />
             <Route path="/admin/soal/detail/:id" element={<DetailSoal />} />
+            <Route path="quiz" element={<RiwayatQuiz />} />
           </Route>
         </Route>
       </Routes>
