@@ -1,6 +1,12 @@
-
 import { NavLink, useNavigate } from 'react-router-dom'
-import { LayoutDashboard, FileText, LogOut, BookOpen } from 'lucide-react'
+import {
+  LayoutDashboard,
+  FileText,
+  LogOut,
+  BookOpen,
+  ClipboardList,
+} from 'lucide-react'
+
 import { logoutAdmin } from '../../services/authService'
 
 function AdminSidebar() {
@@ -16,6 +22,11 @@ function AdminSidebar() {
       name: 'Kelola Soal',
       path: '/admin/soal',
       icon: FileText,
+    },
+    {
+      name: 'Riwayat Quiz',
+      path: '/admin/quiz',
+      icon: ClipboardList,
     },
   ]
 
