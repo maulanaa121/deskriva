@@ -129,11 +129,13 @@ Deno.serve(async (req) => {
       success: true,
       message: "Video berhasil dihapus dari Cloudinary.",
     });
-  } catch (error) {
+   } catch (error) {
     console.error("Edge Function error:", error);
 
     return jsonResponse(
-      { error: error instanceof Error ? error.message : "Terjadi kesalahan." },
+      {
+        error: error instanceof Error ? error.message : "Terjadi kesalahan.",
+      },
       500
     );
   }
