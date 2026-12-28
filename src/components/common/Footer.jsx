@@ -105,7 +105,7 @@ function Footer() {
 
   {/* Instagram */}
   <a
-    href="#"
+    href="http://instagram.com/maulanafjnr/"
     aria-label="Instagram"
     className="transition-all duration-300 hover:-translate-y-1 hover:opacity-70"
   >
@@ -118,7 +118,7 @@ function Footer() {
 
   {/* TikTok */}
   <a
-    href="#"
+    href="https://www.tiktok.com/@maulanafjnr"
     aria-label="TikTok"
     className="transition-all duration-300 hover:-translate-y-1 hover:opacity-70"
   >
@@ -131,7 +131,7 @@ function Footer() {
 
   {/* WhatsApp */}
   <a
-    href="#"
+    href="https://wa.me/088806834354"
     aria-label="WhatsApp"
     className="transition-all duration-300 hover:-translate-y-1 hover:opacity-70"
   >
