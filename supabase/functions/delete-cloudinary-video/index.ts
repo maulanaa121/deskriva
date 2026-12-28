@@ -63,9 +63,9 @@ Deno.serve(async (req) => {
 
     if (
       typeof public_id !== "string" ||
-      !public_id.startsWith("deskriva/videos/") ||
+      !public_id.trim() ||
       public_id.length > 255
-    ) {
+    ) { {
       return jsonResponse({ error: "Public ID tidak valid." }, 400);
     }
 
