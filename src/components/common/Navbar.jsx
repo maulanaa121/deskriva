@@ -10,7 +10,8 @@ import {
   Film,
   Lightbulb,
   User,
-  Sparkles
+  Sparkles,
+  Library
 } from 'lucide-react'
 
 import Logo from '../../assets/Logo.png'
@@ -49,6 +50,11 @@ const Navbar = () => {
       name: 'Refleksi',
       path: '/refleksi',
       icon: Sparkles
+    },
+    {
+      name: 'Daftar Pustaka',
+      path: '/daftar-pustaka',
+      icon: Library
     },
     {
       name: 'Profil Pembuat',
