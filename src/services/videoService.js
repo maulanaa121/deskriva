@@ -78,14 +78,44 @@ export async function updateVideo(id, dataVideo) {
   return data
 }
 
-// Menghapus data video dari Supabase
+// Menghapus video dari Cloudinary dan Supabase
 export async function hapusVideo(id) {
-  const { error } = await supabase
+  // 1. Ambil data video berdasarkan ID
+  const { data: video, error: getError } = await supabase
+    .from('video_pembelajaran')
+    .select('id, public_id')
+    .eq('id', id)
+    .single()
+
+  if (getError) throw getError
+
+  // 2. Hapus video dari Cloudinary
+  if (video.public_id) {
+    const { data, error } = await supabase.functions.invoke(
+      'delete-cloudinary-video',
+      {
+        body: {
+          public_id: video.public_id,
+        },
+      }
+    )
+
+    if (error) throw error
+
+    if (!data?.success) {
+      throw new Error(
+        data?.error || 'Gagal menghapus video dari Cloudinary.'
+      )
+    }
+  }
+
+  // 3. Hapus data dari Supabase
+  const { error: deleteError } = await supabase
     .from('video_pembelajaran')
     .delete()
     .eq('id', id)
 
-  if (error) throw error
+  if (deleteError) throw deleteError
 
   return true
 }
