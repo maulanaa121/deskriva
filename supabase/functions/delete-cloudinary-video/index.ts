@@ -65,7 +65,7 @@ Deno.serve(async (req) => {
       typeof public_id !== "string" ||
       !public_id.trim() ||
       public_id.length > 255
-    ) { {
+    )  {
       return jsonResponse({ error: "Public ID tidak valid." }, 400);
     }
 
