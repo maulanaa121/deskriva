@@ -196,10 +196,7 @@ function TambahVideo() {
       setSaving(true)
 
       // 2. Membuat URL thumbnail video
-      const thumbnailUrl = uploadedVideo.secure_url.replace(
-  '/video/upload/',
-  '/video/upload/so_0,f_jpg/'
-).replace(/\.[^/.]+$/, '.jpg')
+      const thumbnailUrl = `https://res.cloudinary.com/${CLOUD_NAME}/video/upload/so_0,f_jpg/${uploadedVideo.public_id}.jpg`
 
       // 3. Simpan metadata ke Supabase
       await tambahVideo({
