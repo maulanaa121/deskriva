@@ -16,6 +16,7 @@ import AdminRoute from './components/admin/AdminRoute'
 import DetailSoal from './Pages/Admin/Soal/DetailSoal'
 import RiwayatQuiz from './Pages/Admin/Quiz/RiwayatQuiz'
 import VideoList from './Pages/Admin/Video/VideoList'
+import TambahVideo from './Pages/Admin/Video/TambahVideo'
 
 function UserLayout({ children }) {
   return (
@@ -49,6 +50,7 @@ function App() {
             <Route path="soal/edit/:id" element={<EditSoal />} />
             <Route path="/admin/soal/detail/:id" element={<DetailSoal />} />
             <Route path="quiz" element={<RiwayatQuiz />} />
+            <Route path="video/tambah" element={<TambahVideo />} />
             <Route path="video" element={<VideoList />} />
           </Route>
         </Route>
