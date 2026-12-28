@@ -18,6 +18,7 @@ import RiwayatQuiz from './Pages/Admin/Quiz/RiwayatQuiz'
 import VideoList from './Pages/Admin/Video/VideoList'
 import TambahVideo from './Pages/Admin/Video/TambahVideo'
 import EditVideo from './Pages/Admin/Video/EditVideo'
+import VideoPembelajaran from './Pages/Video/VideoPembelajaran'
 
 function UserLayout({ children }) {
   return (
@@ -38,6 +39,7 @@ function App() {
         <Route path="/belajar" element={<UserLayout><HeroHome /></UserLayout>} />
         <Route path="/tugas" element={<UserLayout><HeroTugas /></UserLayout>} />
         <Route path="/quiz" element={<UserLayout><HeroQuiz /></UserLayout>} />
+        <Route path="/video-pembelajaran" element={<UserLayout><VideoPembelajaran /></UserLayout>}/>
 
         {/* Login Admin */}
         <Route path="/admin/login" element={<Login />} />
