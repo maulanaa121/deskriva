@@ -6,6 +6,7 @@ import {
   BookOpen,
   ClipboardList,
   X,
+  Video
 } from 'lucide-react'
 
 import { logoutAdmin } from '../../services/authService'
@@ -29,6 +30,11 @@ function AdminSidebar({ isMobileOpen, onClose }) {
       path: '/admin/quiz',
       icon: ClipboardList,
     },
+    {
+      name: 'Video Pembelajaran',
+      path: '/admin/video',
+      icon: Video,
+    }
   ]
 
   const handleLogout = async () => {
