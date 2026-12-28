@@ -20,11 +20,10 @@ function TambahVideo() {
   const fileInputRef = useRef(null)
 
   const [form, setForm] = useState({
-    judul: '',
-    deskripsi: '',
-    kategori: '',
-    aktif: true,
-  })
+  judul: '',
+  deskripsi: '',
+  aktif: true,
+})
 
   const [file, setFile] = useState(null)
   const [preview, setPreview] = useState('')
@@ -168,11 +167,6 @@ function TambahVideo() {
       return
     }
 
-    if (!form.kategori) {
-      setError('Silakan pilih kategori video.')
-      return
-    }
-
     if (!file) {
       setError('Silakan pilih file video terlebih dahulu.')
       return
@@ -200,14 +194,13 @@ function TambahVideo() {
 
       // 3. Simpan metadata ke Supabase
       await tambahVideo({
-        judul: form.judul.trim(),
-        deskripsi: form.deskripsi.trim(),
-        kategori: form.kategori,
-        video_url: uploadedVideo.secure_url,
-        public_id: uploadedVideo.public_id,
-        thumbnail_url: thumbnailUrl,
-        durasi: Math.round(uploadedVideo.duration || 0),
-        aktif: form.aktif,
+          judul: form.judul.trim(),
+          deskripsi: form.deskripsi.trim(),
+          video_url: uploadedVideo.secure_url,
+          public_id: uploadedVideo.public_id,
+          thumbnail_url: thumbnailUrl,
+          durasi: Math.round(uploadedVideo.duration || 0),
+          aktif: form.aktif,
       })
 
       setSuccess('Video berhasil ditambahkan.')
@@ -300,30 +293,6 @@ function TambahVideo() {
                 disabled={isProcessing}
                 className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm outline-none focus:border-[#25A783] transition disabled:bg-gray-50"
               />
-            </div>
-
-            {/* Kategori */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Kategori Video <span className="text-red-500">*</span>
-              </label>
-
-              <select
-                name="kategori"
-                value={form.kategori}
-                onChange={handleChange}
-                disabled={isProcessing}
-                className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm outline-none focus:border-[#25A783] bg-white disabled:bg-gray-50"
-              >
-                <option value="">Pilih Kategori</option>
-                <option value="Pengertian">Pengertian</option>
-                <option value="Tujuan">Tujuan</option>
-                <option value="Ciri-Ciri">Ciri-Ciri</option>
-                <option value="Struktur">Struktur</option>
-                <option value="Kaidah Kebahasaan">Kaidah Kebahasaan</option>
-                <option value="Langkah-Langkah">Langkah-Langkah</option>
-                <option value="Contoh">Contoh</option>
-              </select>
             </div>
 
             {/* Deskripsi */}

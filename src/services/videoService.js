@@ -33,7 +33,6 @@ export async function tambahVideo(dataVideo) {
     .insert([{
       judul: dataVideo.judul,
       deskripsi: dataVideo.deskripsi,
-      kategori: dataVideo.kategori,
       video_url: dataVideo.video_url,
       public_id: dataVideo.public_id,
       thumbnail_url: dataVideo.thumbnail_url,
@@ -53,7 +52,6 @@ export async function updateVideo(id, dataVideo) {
   const updateData = {
     judul: dataVideo.judul,
     deskripsi: dataVideo.deskripsi,
-    kategori: dataVideo.kategori,
     aktif: dataVideo.aktif,
     updated_at: new Date().toISOString(),
   }

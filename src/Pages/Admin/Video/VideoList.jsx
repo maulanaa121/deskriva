@@ -24,7 +24,6 @@ function VideoList() {
   const [deletingId, setDeletingId] = useState(null)
 
   const [search, setSearch] = useState('')
-  const [filterKategori, setFilterKategori] = useState('Semua')
   const [filterStatus, setFilterStatus] = useState('Semua')
 
   const [error, setError] = useState('')
@@ -49,30 +48,20 @@ function VideoList() {
     fetchVideo()
   }, [])
 
-  // Mengambil kategori unik
-  const daftarKategori = [
-    ...new Set(
-      videos.map((item) => item.kategori).filter(Boolean)
-    ),
-  ]
 
   // Filter video
-  const filteredVideo = videos.filter((item) => {
-    const cocokSearch = item.judul
-      ?.toLowerCase()
-      .includes(search.toLowerCase())
+ const filteredVideo = videos.filter((item) => {
+  const cocokSearch = item.judul
+    ?.toLowerCase()
+    .includes(search.toLowerCase())
 
-    const cocokKategori =
-      filterKategori === 'Semua' ||
-      item.kategori === filterKategori
+  const cocokStatus =
+    filterStatus === 'Semua' ||
+    (filterStatus === 'Aktif' && item.aktif) ||
+    (filterStatus === 'Nonaktif' && !item.aktif)
 
-    const cocokStatus =
-      filterStatus === 'Semua' ||
-      (filterStatus === 'Aktif' && item.aktif) ||
-      (filterStatus === 'Nonaktif' && !item.aktif)
-
-    return cocokSearch && cocokKategori && cocokStatus
-  })
+  return cocokSearch && cocokStatus
+})
 
  
 // Menghapus video
@@ -155,7 +144,7 @@ const handleHapusVideo = async (id) => {
 
         {/* Filter */}
         <div className="p-5 border-b border-gray-100">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 
             {/* Pencarian */}
             <div>
@@ -179,27 +168,6 @@ const handleHapusVideo = async (id) => {
               </div>
             </div>
 
-            {/* Filter Kategori */}
-            <div>
-              <label className="block text-sm font-medium text-gray-600 mb-2">
-                Kategori Video
-              </label>
-
-              <select
-                value={filterKategori}
-                onChange={(e) => setFilterKategori(e.target.value)}
-                className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm outline-none focus:border-[#25A783] bg-white"
-              >
-                <option value="Semua">Semua Kategori</option>
-
-                {daftarKategori.map((kategori) => (
-                  <option key={kategori} value={kategori}>
-                    {kategori}
-                  </option>
-                ))}
-              </select>
-            </div>
-
             {/* Filter Status */}
             <div>
               <label className="block text-sm font-medium text-gray-600 mb-2">
@@ -220,18 +188,17 @@ const handleHapusVideo = async (id) => {
           </div>
 
           {/* Reset Filter */}
-          {(search || filterKategori !== 'Semua' || filterStatus !== 'Semua') && (
+          {(search || filterStatus !== 'Semua') && (
             <button
               onClick={() => {
                 setSearch('')
-                setFilterKategori('Semua')
                 setFilterStatus('Semua')
               }}
               className="mt-3 text-sm font-semibold text-[#25A783] hover:text-[#15803D]"
             >
               Reset Filter
             </button>
-          )}
+            )}
         </div>
 
         {/* Loading */}
@@ -277,7 +244,6 @@ const handleHapusVideo = async (id) => {
                 <tr>
                   <th className="px-5 py-4">No.</th>
                   <th className="px-5 py-4">Video</th>
-                  <th className="px-5 py-4">Kategori</th>
                   <th className="px-5 py-4">Durasi</th>
                   <th className="px-5 py-4">Status</th>
                   <th className="px-5 py-4 text-center">Aksi</th>
@@ -331,10 +297,6 @@ const handleHapusVideo = async (id) => {
                           </p>
                         </div>
                       </div>
-                    </td>
-
-                    <td className="px-5 py-4">
-                      {item.kategori || '-'}
                     </td>
 
                     <td className="px-5 py-4">

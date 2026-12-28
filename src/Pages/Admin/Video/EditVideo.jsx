@@ -25,11 +25,10 @@ function EditVideo() {
   const fileInputRef = useRef(null)
 
   const [form, setForm] = useState({
-    judul: '',
-    deskripsi: '',
-    kategori: '',
-    aktif: true,
-  })
+  judul: '',
+  deskripsi: '',
+  aktif: true,
+})
 
   const [videoLama, setVideoLama] = useState(null)
   const [file, setFile] = useState(null)
@@ -57,9 +56,8 @@ function EditVideo() {
         setForm({
           judul: data.judul || '',
           deskripsi: data.deskripsi || '',
-          kategori: data.kategori || '',
           aktif: data.aktif ?? true,
-        })
+      })
       } catch (err) {
         if (isMounted) {
           setError(err.message || 'Gagal mengambil data video.')
@@ -226,11 +224,6 @@ function EditVideo() {
       return
     }
 
-    if (!form.kategori) {
-      setError('Silakan pilih kategori video.')
-      return
-    }
-
     if (!videoLama) {
       setError('Data video tidak ditemukan.')
       return
@@ -247,7 +240,6 @@ function EditVideo() {
       let dataUpdate = {
         judul: form.judul.trim(),
         deskripsi: form.deskripsi.trim(),
-        kategori: form.kategori,
         aktif: form.aktif,
       }
 
@@ -424,29 +416,6 @@ function EditVideo() {
                 placeholder="Masukkan judul video"
                 className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm outline-none focus:border-[#25A783] disabled:bg-gray-50"
               />
-            </div>
-
-            {/* Kategori */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Kategori Video <span className="text-red-500">*</span>
-              </label>
-              <select
-                name="kategori"
-                value={form.kategori}
-                onChange={handleChange}
-                disabled={isProcessing}
-                className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm outline-none focus:border-[#25A783] bg-white disabled:bg-gray-50"
-              >
-                <option value="">Pilih Kategori</option>
-                <option value="Pengertian">Pengertian</option>
-                <option value="Tujuan">Tujuan</option>
-                <option value="Ciri-Ciri">Ciri-Ciri</option>
-                <option value="Struktur">Struktur</option>
-                <option value="Kaidah Kebahasaan">Kaidah Kebahasaan</option>
-                <option value="Langkah-Langkah">Langkah-Langkah</option>
-                <option value="Contoh">Contoh</option>
-              </select>
             </div>
 
             {/* Deskripsi */}

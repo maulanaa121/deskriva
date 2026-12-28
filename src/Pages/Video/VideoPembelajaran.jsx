@@ -56,17 +56,13 @@ function VideoPembelajaran() {
   }, [videos])
 
   const videoDitampilkan = useMemo(() => {
-    return videos.filter((video) => {
-      const sesuaiKategori =
-        kategoriAktif === 'Semua' || video.kategori === kategoriAktif
-
-      const sesuaiPencarian =
-        video.judul?.toLowerCase().includes(kataKunci.toLowerCase()) ||
-        video.deskripsi?.toLowerCase().includes(kataKunci.toLowerCase())
-
-      return sesuaiKategori && sesuaiPencarian
-    })
-  }, [videos, kategoriAktif, kataKunci])
+  return videos.filter((video) => {
+    return (
+      video.judul?.toLowerCase().includes(kataKunci.toLowerCase()) ||
+      video.deskripsi?.toLowerCase().includes(kataKunci.toLowerCase())
+    )
+  })
+}, [videos, kataKunci])
 
   const tutupPlayer = () => setVideoTerpilih(null)
 
@@ -272,9 +268,6 @@ function VideoPembelajaran() {
 
                   {/* Informasi Video */}
                   <div className="p-5">
-                    <span className="inline-block rounded-full bg-[#E7F7F0] px-3 py-1 text-[10px] font-bold text-[#168568] sm:text-xs">
-                      {video.kategori || 'Materi'}
-                    </span>
 
                     <h3 className="mt-3 line-clamp-2 text-base font-bold leading-snug text-[#20352E] transition group-hover:text-[#25A783]">
                       {video.judul}
@@ -315,9 +308,6 @@ function VideoPembelajaran() {
           >
             <div className="flex items-start justify-between gap-4 p-4 sm:p-5">
               <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-[#25A783]">
-                  {videoTerpilih.kategori || 'Video Pembelajaran'}
-                </span>
                 <h3 className="mt-1 text-base font-bold text-[#20352E] sm:text-xl">
                   {videoTerpilih.judul}
                 </h3>
