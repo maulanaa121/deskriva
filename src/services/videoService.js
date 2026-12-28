@@ -50,15 +50,25 @@ export async function tambahVideo(dataVideo) {
 
 // Memperbarui data video
 export async function updateVideo(id, dataVideo) {
+  const updateData = {
+    judul: dataVideo.judul,
+    deskripsi: dataVideo.deskripsi,
+    kategori: dataVideo.kategori,
+    aktif: dataVideo.aktif,
+    updated_at: new Date().toISOString(),
+  }
+
+  // Perbarui informasi file jika ada video baru
+  if (dataVideo.video_url) {
+    updateData.video_url = dataVideo.video_url
+    updateData.public_id = dataVideo.public_id
+    updateData.thumbnail_url = dataVideo.thumbnail_url
+    updateData.durasi = dataVideo.durasi
+  }
+
   const { data, error } = await supabase
     .from('video_pembelajaran')
-    .update({
-      judul: dataVideo.judul,
-      deskripsi: dataVideo.deskripsi,
-      kategori: dataVideo.kategori,
-      aktif: dataVideo.aktif,
-      updated_at: new Date().toISOString(),
-    })
+    .update(updateData)
     .eq('id', id)
     .select()
     .single()

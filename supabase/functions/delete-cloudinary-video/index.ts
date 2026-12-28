@@ -81,24 +81,16 @@ Deno.serve(async (req) => {
 
     const signatureParams = `public_id=${public_id}&timestamp=${timestamp}`;
 
-    const encoder = new TextEncoder();
-    const secretKey = await crypto.subtle.importKey(
-      "raw",
-      encoder.encode(apiSecret),
-      { name: "HMAC", hash: "SHA-1" },
-      false,
-      ["sign"]
-    );
+const encoder = new TextEncoder();
 
-    const signatureBuffer = await crypto.subtle.sign(
-      "HMAC",
-      secretKey,
-      encoder.encode(signatureParams)
-    );
+const signatureBuffer = await crypto.subtle.digest(
+  "SHA-1",
+  encoder.encode(signatureParams + apiSecret)
+);
 
-    const signature = Array.from(new Uint8Array(signatureBuffer))
-      .map((byte) => byte.toString(16).padStart(2, "0"))
-      .join("");
+const signature = Array.from(new Uint8Array(signatureBuffer))
+  .map((byte) => byte.toString(16).padStart(2, "0"))
+  .join("");
 
     const formData = new FormData();
     formData.append("public_id", public_id);
