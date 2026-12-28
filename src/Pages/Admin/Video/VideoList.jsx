@@ -74,32 +74,34 @@ function VideoList() {
     return cocokSearch && cocokKategori && cocokStatus
   })
 
-  // Menghapus video
-  const handleHapusVideo = async (id) => {
-    const konfirmasi = window.confirm(
-      'Apakah kamu yakin ingin menghapus data video ini?'
+ 
+// Menghapus video
+const handleHapusVideo = async (id) => {
+  const konfirmasi = window.confirm(
+    'Apakah kamu yakin ingin menghapus video ini? File video juga akan dihapus dari Cloudinary.'
+  )
+
+  if (!konfirmasi) return
+
+  try {
+    setDeletingId(id)
+    setError('')
+    setSuccess('')
+
+    await hapusVideo(id)
+
+    setVideos((prev) =>
+      prev.filter((item) => item.id !== id)
     )
 
-    if (!konfirmasi) return
-
-    try {
-      setDeletingId(id)
-      setError('')
-      setSuccess('')
-
-      await hapusVideo(id)
-
-      setVideos((prev) =>
-        prev.filter((item) => item.id !== id)
-      )
-
-      setSuccess('Data video berhasil dihapus.')
-    } catch (err) {
-      setError(err.message || 'Gagal menghapus data video.')
-    } finally {
-      setDeletingId(null)
-    }
+    setSuccess('Video dan file Cloudinary berhasil dihapus.')
+  } catch (err) {
+    console.error('Gagal menghapus video:', err)
+    setError(err.message || 'Gagal menghapus video.')
+  } finally {
+    setDeletingId(null)
   }
+}
 
   // Format durasi video
   const formatDurasi = (detik) => {
